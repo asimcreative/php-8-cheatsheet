@@ -27,6 +27,16 @@
       "id": "php-8-4",
       "name": "PHP 8.4",
       "description": "Released November 2024: property hooks, asymmetric visibility, `array_find()`. Needs PHP 8.4, not run by the test suite."
+    },
+    {
+      "id": "strings",
+      "name": "Strings",
+      "description": "Everyday string functions, formatting and regular expressions."
+    },
+    {
+      "id": "arrays",
+      "name": "Arrays",
+      "description": "Mapping, filtering, sorting, destructuring and generators."
     }
   ],
   "entries": [
@@ -1196,6 +1206,627 @@
         "parser",
         "scraping",
         "querySelector"
+      ]
+    },
+    {
+      "id": "sprintf-formats",
+      "category": "strings",
+      "title": "sprintf() and printf() formats",
+      "summary": "Padding, precision, signs, bases and argument positions in one format string.",
+      "code": "echo sprintf('%05.1f|%-6s|%+d|%x|%b|%o', 3.14159, 'php', 5, 255, 5, 8), \"\\n\";\necho sprintf(\"%'*10s|%'.-10s|\", 'right', 'left'), \"\\n\";\necho sprintf('%2$s %1$s %2$s', 'world', 'hello'), \"\\n\";\nprintf('%s has %d items costing %.2f', 'Cart', 3, 1499.5);",
+      "output": "003.1|php   |+5|ff|101|10\n*****right|left......|\nhello world hello\nCart has 3 items costing 1499.50",
+      "notes": [
+        "`%05.1f`: width 5, zero padded, 1 decimal. `%-6s`: left aligned in 6 columns. `%'*10s`: pad with `*`.",
+        "`%1$s` refers to the first argument, so one value can be reused.",
+        "`printf()` prints and returns the length; `sprintf()` returns the string; `vsprintf()` takes an array."
+      ],
+      "tags": [
+        "format",
+        "printf",
+        "padding",
+        "vsprintf"
+      ]
+    },
+    {
+      "id": "number-format",
+      "category": "strings",
+      "title": "number_format()",
+      "summary": "Group thousands and round to a number of decimals, with custom separators.",
+      "code": "echo number_format(1234567.891), \"\\n\";\necho number_format(1234567.891, 2), \"\\n\";\necho number_format(1234567.891, 2, ',', '.'), \"\\n\";\necho number_format(0.5), ' ', number_format(-0.5), ' ', number_format(-0.4);",
+      "output": "1,234,568\n1,234,567.89\n1.234.567,89\n1 -1 0",
+      "notes": [
+        "Rounds half away from zero, and `-0.4` formats as `0`, not `-0`.",
+        "Returns a string, so format only for display, never before maths.",
+        "For locale-aware output use `NumberFormatter` from the intl extension."
+      ],
+      "tags": [
+        "numbers",
+        "money",
+        "thousands separator",
+        "decimals"
+      ]
+    },
+    {
+      "id": "substr-strlen-multibyte",
+      "category": "strings",
+      "title": "strlen() vs mb_strlen(), substr() vs mb_substr()",
+      "summary": "The plain functions count bytes. Use the `mb_` versions for user text in UTF-8.",
+      "code": "$word = 'naïve';\n\necho strlen($word), ' ', mb_strlen($word), \"\\n\";\necho substr($word, 0, 4), \"\\n\";\necho mb_substr($word, 0, 4), \"\\n\";\necho mb_substr('Hello world', -5), ' ', substr('Hello world', 0, -6);",
+      "output": "6 5\nnaï\nnaïv\nworld Hello",
+      "notes": [
+        "\"ï\" is two bytes in UTF-8, so the first 4 bytes are only 3 characters. `substr()` can also cut a character in half and produce invalid UTF-8.",
+        "Negative start or length counts from the end."
+      ],
+      "tags": [
+        "strings",
+        "unicode",
+        "utf-8",
+        "length",
+        "mbstring"
+      ]
+    },
+    {
+      "id": "explode-implode",
+      "category": "strings",
+      "title": "explode() and implode()",
+      "summary": "Split a string by a delimiter, and join an array back together.",
+      "code": "$csv = 'php,laravel,mysql,vue';\n\nprint_r(explode(',', $csv, 2));\nprint_r(explode(',', $csv, -1));\necho implode(' | ', ['a', 'b', 'c']);",
+      "output": "Array\n(\n    [0] => php\n    [1] => laravel,mysql,vue\n)\nArray\n(\n    [0] => php\n    [1] => laravel\n    [2] => mysql\n)\na | b | c",
+      "notes": [
+        "A positive limit caps the number of parts (the last one holds the rest); a negative limit drops parts from the end.",
+        "For real CSV data use `str_getcsv()` or `fgetcsv()`, which handle quotes."
+      ],
+      "tags": [
+        "split",
+        "join",
+        "strings",
+        "arrays",
+        "csv"
+      ]
+    },
+    {
+      "id": "trim-family",
+      "category": "strings",
+      "title": "trim(), rtrim(), ltrim() with a character list",
+      "summary": "Strip whitespace, or any set of characters, from either end.",
+      "code": "var_dump(trim(\"  hello \\n\"));\necho rtrim('1.5000', '0'), ' ', rtrim('path/to/dir///', '/'), ' ', trim('[tag]', '[]'), \"\\n\";\necho ltrim('0012', '0'), ' ', trim('abcHelloCBA', 'a..c');",
+      "output": "string(5) \"hello\"\n1.5 path/to/dir tag\n12 HelloCBA",
+      "notes": [
+        "The second argument is a list of characters, not a substring. `a..c` is a range.",
+        "Default characters: space, `\\t`, `\\n`, `\\r`, `\\0` and `\\v`."
+      ],
+      "tags": [
+        "whitespace",
+        "strings",
+        "strip"
+      ]
+    },
+    {
+      "id": "str-replace",
+      "category": "strings",
+      "title": "str_replace() and str_ireplace()",
+      "summary": "Replace substrings; pass arrays to do several replacements at once and get a count.",
+      "code": "echo str_replace('world', 'PHP', 'Hello world'), \"\\n\";\necho str_replace(['{name}', '{city}'], ['Asim', 'Lahore'], 'Hi {name} from {city}'), \"\\n\";\necho str_ireplace('HELLO', 'Bye', 'hello there', $count), \" ($count)\";",
+      "output": "Hello PHP\nHi Asim from Lahore\nBye there (1)",
+      "notes": [
+        "Replacements run left to right, so an earlier replacement can be replaced again. Use `strtr()` with an array to avoid that."
+      ],
+      "tags": [
+        "replace",
+        "template",
+        "strings"
+      ]
+    },
+    {
+      "id": "strtr",
+      "category": "strings",
+      "title": "strtr() for safe multi-replace",
+      "summary": "Replace many substrings in one pass, longest match first, without re-replacing results.",
+      "code": "$map = ['a' => 'b', 'b' => 'a'];\n\necho strtr('ab', $map), \"\\n\";\necho str_replace(array_keys($map), array_values($map), 'ab');",
+      "output": "ba\naa",
+      "tags": [
+        "replace",
+        "swap",
+        "strings"
+      ]
+    },
+    {
+      "id": "case-functions",
+      "category": "strings",
+      "title": "Changing case",
+      "summary": "`strtolower()`, `strtoupper()`, `ucfirst()`, `ucwords()`, `lcfirst()` and their multibyte cousins.",
+      "code": "echo ucwords('hello world-wide web'), \"\\n\";\necho ucwords('hello world-wide web', ' -'), \"\\n\";\necho lcfirst('UserName'), ' ', ucfirst('élan'), \"\\n\";\necho strtoupper('straße'), ' ', mb_strtoupper('straße');",
+      "output": "Hello World-wide Web\nHello World-Wide Web\nuserName élan\nSTRAßE STRASSE",
+      "notes": [
+        "Since PHP 8.2 the non-`mb_` case functions only touch ASCII letters, whatever the locale.",
+        "`mb_convert_case($s, MB_CASE_TITLE)` title-cases Unicode text."
+      ],
+      "tags": [
+        "uppercase",
+        "lowercase",
+        "title case",
+        "strings"
+      ]
+    },
+    {
+      "id": "strpos-false-gotcha",
+      "category": "strings",
+      "title": "strpos() returns 0 or false",
+      "summary": "Position 0 is falsy, so always compare the result with `!== false`.",
+      "code": "$haystack = 'php is fun';\n\nvar_dump(strpos($haystack, 'php'));\nvar_dump(strpos($haystack, 'java'));\n\nif (strpos($haystack, 'php') !== false) {\n    echo \"found\\n\";\n}\nvar_dump(stripos($haystack, 'FUN'), strrpos('a/b/c', '/'));",
+      "output": "int(0)\nbool(false)\nfound\nint(7)\nint(3)",
+      "notes": [
+        "For yes/no checks prefer `str_contains()` (PHP 8.0)."
+      ],
+      "tags": [
+        "search",
+        "substring",
+        "stripos",
+        "strrpos",
+        "gotcha"
+      ]
+    },
+    {
+      "id": "preg-match",
+      "category": "strings",
+      "title": "preg_match() with named groups",
+      "summary": "Match a pattern and pull out the parts by name.",
+      "code": "$log = '2026-12-16 ERROR Payment failed';\n\nif (preg_match('/^(?<date>\\d{4}-\\d{2}-\\d{2}) (?<level>[A-Z]+) (?<message>.+)$/', $log, $m)) {\n    echo $m['date'], ' | ', $m['level'], ' | ', $m['message'], \"\\n\";\n}\n\necho preg_match_all('/\\d+/', 'a1 b22 c333', $all), ' ', implode(',', $all[0]);",
+      "output": "2026-12-16 | ERROR | Payment failed\n3 1,22,333",
+      "notes": [
+        "`preg_match()` returns 1, 0, or false on error; `preg_match_all()` returns the number of matches.",
+        "Add the `u` flag (`/.../u`) when matching UTF-8 text."
+      ],
+      "tags": [
+        "regex",
+        "regular expressions",
+        "pcre",
+        "preg_match_all"
+      ]
+    },
+    {
+      "id": "preg-replace-callback",
+      "category": "strings",
+      "title": "preg_replace() and preg_replace_callback()",
+      "summary": "Regex replacement with backreferences, or with a function for computed replacements.",
+      "code": "echo preg_replace('/(\\w+)@(\\w+)\\.com/', '$1 at $2', 'mail asim@example.com'), \"\\n\";\necho preg_replace('/\\s+/', ' ', \"too   many \\n spaces\"), \"\\n\";\n\necho preg_replace_callback('/\\d+/', fn (array $m) => $m[0] * 2, 'a1 b2 c30');",
+      "output": "mail asim at example\ntoo many spaces\na2 b4 c60",
+      "tags": [
+        "regex",
+        "replace",
+        "pcre"
+      ]
+    },
+    {
+      "id": "preg-split",
+      "category": "strings",
+      "title": "preg_split()",
+      "summary": "Split on a pattern, optionally dropping empty pieces.",
+      "code": "print_r(preg_split('/[\\s,]+/', \"php, laravel  mysql,vue\", -1, PREG_SPLIT_NO_EMPTY));",
+      "output": "Array\n(\n    [0] => php\n    [1] => laravel\n    [2] => mysql\n    [3] => vue\n)",
+      "tags": [
+        "regex",
+        "split",
+        "explode"
+      ]
+    },
+    {
+      "id": "heredoc-nowdoc",
+      "category": "strings",
+      "title": "Heredoc and nowdoc",
+      "summary": "Multi-line strings. Heredoc interpolates variables, nowdoc (quoted label) does not.",
+      "code": "$name = 'Asim';\n\necho <<<TEXT\n    Hello $name,\n      indented line\n    TEXT;\necho \"\\n\";\n\necho <<<'RAW'\n    No $interpolation here\n    RAW;",
+      "output": "Hello Asim,\n  indented line\nNo $interpolation here",
+      "notes": [
+        "Since PHP 7.3 the closing marker may be indented; that indentation is removed from every line."
+      ],
+      "tags": [
+        "multiline",
+        "strings",
+        "<<<"
+      ]
+    },
+    {
+      "id": "htmlspecialchars",
+      "category": "strings",
+      "title": "htmlspecialchars() for output escaping",
+      "summary": "Escape user input before printing it in HTML to prevent XSS.",
+      "code": "$input = '<script>alert(\"hi\")</script> & \\'quotes\\'';\n\necho htmlspecialchars($input), \"\\n\";\necho htmlspecialchars('Tom & Jerry', double_encode: false);",
+      "output": "&lt;script&gt;alert(&quot;hi&quot;)&lt;/script&gt; &amp; &#039;quotes&#039;\nTom &amp; Jerry",
+      "notes": [
+        "Since PHP 8.1 the default flags are `ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401`, so single quotes are escaped too.",
+        "Template engines such as Blade (`{{ }}`) and Twig do this for you."
+      ],
+      "tags": [
+        "xss",
+        "security",
+        "escape",
+        "html"
+      ]
+    },
+    {
+      "id": "str-pad-repeat-wordwrap",
+      "category": "strings",
+      "title": "str_pad(), str_repeat(), wordwrap()",
+      "summary": "Fixed-width columns, repeated characters and line wrapping.",
+      "code": "echo str_pad('42', 6, '0', STR_PAD_LEFT), '|', str_pad('id', 6), '|', str_pad('x', 5, '-', STR_PAD_BOTH), \"|\\n\";\necho str_repeat('=', 10), \"\\n\";\necho wordwrap('The quick brown fox sat', 10, \"\\n\", true);",
+      "output": "000042|id    |--x--|\n==========\nThe quick\nbrown fox\nsat",
+      "tags": [
+        "padding",
+        "columns",
+        "strings",
+        "wrap"
+      ]
+    },
+    {
+      "id": "similar-text-levenshtein",
+      "category": "strings",
+      "title": "levenshtein() and similar_text()",
+      "summary": "Measure how different two strings are, e.g. for \"did you mean\" suggestions.",
+      "code": "echo levenshtein('kitten', 'sitting'), \"\\n\";\n\nsimilar_text('World', 'Word', $percent);\necho round($percent, 1), \"%\\n\";\n\n$commands = ['migrate', 'make:model', 'serve'];\n$typed = 'migrat';\nusort($commands, fn ($a, $b) => levenshtein($typed, $a) <=> levenshtein($typed, $b));\necho \"Did you mean {$commands[0]}?\";",
+      "output": "3\n88.9%\nDid you mean migrate?",
+      "notes": [
+        "Both are byte-based. `soundex()` and `metaphone()` compare by pronunciation (English)."
+      ],
+      "tags": [
+        "fuzzy",
+        "distance",
+        "suggestions",
+        "strings"
+      ]
+    },
+    {
+      "id": "random-tokens",
+      "category": "strings",
+      "title": "Secure random tokens",
+      "summary": "Use `random_bytes()` and `random_int()` for anything security related, never `rand()` or `uniqid()`.",
+      "code": "$token = bin2hex(random_bytes(16));\necho strlen($token), \"\\n\";\n\n$pin = random_int(100000, 999999);\nvar_dump($pin >= 100000 && $pin <= 999999);",
+      "output": "32\nbool(true)",
+      "notes": [
+        "`bin2hex()` doubles the length: 16 random bytes become 32 hex characters."
+      ],
+      "tags": [
+        "security",
+        "random",
+        "csrf",
+        "otp",
+        "random_bytes",
+        "random_int"
+      ]
+    },
+    {
+      "id": "password-hash",
+      "category": "strings",
+      "title": "password_hash() and password_verify()",
+      "summary": "Hash passwords with a salted, slow algorithm and check them later.",
+      "code": "$hash = password_hash('s3cret!', PASSWORD_DEFAULT);\n\nvar_dump(password_verify('s3cret!', $hash));\nvar_dump(password_verify('wrong', $hash));\nvar_dump(password_needs_rehash($hash, PASSWORD_DEFAULT));\necho substr($hash, 0, 4);",
+      "output": "bool(true)\nbool(false)\nbool(false)\n$2y$",
+      "notes": [
+        "`PASSWORD_DEFAULT` is bcrypt today (`$2y$` prefix). Store hashes in a column of at least 255 characters so a future default fits.",
+        "Since PHP 8.4 the default bcrypt cost is 12 (it was 10).",
+        "Never use `md5()` or `sha1()` for passwords."
+      ],
+      "tags": [
+        "security",
+        "bcrypt",
+        "argon2",
+        "login",
+        "hash"
+      ]
+    },
+    {
+      "id": "array-map",
+      "category": "arrays",
+      "title": "array_map()",
+      "summary": "Transform every element. With several arrays, the callback gets one element from each.",
+      "code": "$prices = ['tea' => 100, 'coffee' => 250];\n\nprint_r(array_map(fn ($p) => $p * 1.1, $prices));\nprint_r(array_map(fn ($a, $b) => \"$a-$b\", [1, 2], ['x', 'y']));\nprint_r(array_map(null, [1, 2], ['a', 'b']));",
+      "output": "Array\n(\n    [tea] => 110\n    [coffee] => 275\n)\nArray\n(\n    [0] => 1-x\n    [1] => 2-y\n)\nArray\n(\n    [0] => Array\n        (\n            [0] => 1\n            [1] => a\n        )\n\n    [1] => Array\n        (\n            [0] => 2\n            [1] => b\n        )\n\n)",
+      "notes": [
+        "With one array, string keys are preserved. With several arrays, the result is re-indexed.",
+        "Passing `null` as the callback zips the arrays together."
+      ],
+      "tags": [
+        "map",
+        "transform",
+        "callback",
+        "zip"
+      ]
+    },
+    {
+      "id": "array-filter",
+      "category": "arrays",
+      "title": "array_filter()",
+      "summary": "Keep the elements a callback approves. Without a callback it drops falsy values.",
+      "code": "$values = [0, 1, 2, '', null, 'a', false, []];\nprint_r(array_filter($values));\n\n$ages = ['ali' => 17, 'sara' => 22, 'omar' => 30];\nprint_r(array_filter($ages, fn ($age) => $age >= 18));\nprint_r(array_filter($ages, fn ($name) => $name !== 'omar', ARRAY_FILTER_USE_KEY));\nprint_r(array_values(array_filter([5, 6, 7, 8], fn ($n) => $n % 2 === 0)));",
+      "output": "Array\n(\n    [1] => 1\n    [2] => 2\n    [5] => a\n)\nArray\n(\n    [sara] => 22\n    [omar] => 30\n)\nArray\n(\n    [ali] => 17\n    [sara] => 22\n)\nArray\n(\n    [0] => 6\n    [1] => 8\n)",
+      "notes": [
+        "Keys are preserved, which leaves gaps. Wrap in `array_values()` to get a list again.",
+        "`ARRAY_FILTER_USE_BOTH` passes `($value, $key)` to the callback.",
+        "The string `\"0\"` is falsy too, so the no-callback form removes it."
+      ],
+      "tags": [
+        "filter",
+        "callback",
+        "array_values"
+      ]
+    },
+    {
+      "id": "array-reduce",
+      "category": "arrays",
+      "title": "array_reduce()",
+      "summary": "Fold an array into a single value such as a total or a lookup table.",
+      "code": "$cart = [\n    ['name' => 'Pen', 'qty' => 3, 'price' => 20],\n    ['name' => 'Book', 'qty' => 1, 'price' => 450],\n];\n\necho array_reduce($cart, fn ($sum, $item) => $sum + $item['qty'] * $item['price'], 0), \"\\n\";\necho array_sum(array_column($cart, 'qty'));",
+      "output": "510\n4",
+      "notes": [
+        "Always pass the initial value (third argument); otherwise the carry starts as null."
+      ],
+      "tags": [
+        "reduce",
+        "fold",
+        "sum",
+        "total"
+      ]
+    },
+    {
+      "id": "array-column",
+      "category": "arrays",
+      "title": "array_column()",
+      "summary": "Pluck one field from a list of rows, optionally keyed by another field.",
+      "code": "$users = [\n    ['id' => 7, 'name' => 'Ali', 'city' => 'Lahore'],\n    ['id' => 9, 'name' => 'Sara', 'city' => 'Karachi'],\n];\n\nprint_r(array_column($users, 'name'));\nprint_r(array_column($users, 'name', 'id'));\nprint_r(array_column($users, null, 'id')[9]);",
+      "output": "Array\n(\n    [0] => Ali\n    [1] => Sara\n)\nArray\n(\n    [7] => Ali\n    [9] => Sara\n)\nArray\n(\n    [id] => 9\n    [name] => Sara\n    [city] => Karachi\n)",
+      "notes": [
+        "Works on arrays of objects too, reading public properties."
+      ],
+      "tags": [
+        "pluck",
+        "index by",
+        "rows",
+        "key by"
+      ]
+    },
+    {
+      "id": "array-key-first-last",
+      "category": "arrays",
+      "title": "array_key_first(), array_key_last()",
+      "summary": "Get the first or last key without moving the internal pointer.",
+      "code": "$scores = ['ali' => 70, 'sara' => 95, 'omar' => 88];\n\necho array_key_first($scores), ' ', array_key_last($scores), \"\\n\";\necho $scores[array_key_last($scores)], \"\\n\";\nvar_dump(array_key_first([]));",
+      "output": "ali omar\n88\nNULL",
+      "notes": [
+        "Available since PHP 7.3. Both return null for an empty array.",
+        "Avoid `reset()`/`end()` for this: they move the pointer and need a variable."
+      ],
+      "tags": [
+        "first",
+        "last",
+        "keys"
+      ]
+    },
+    {
+      "id": "in-array-strict",
+      "category": "arrays",
+      "title": "in_array() and array_search() in strict mode",
+      "summary": "Pass `true` as the third argument to compare with `===`.",
+      "code": "$ids = ['1', '2', '3'];\n\nvar_dump(in_array(1, $ids));\nvar_dump(in_array(1, $ids, true));\nvar_dump(array_search('2', $ids, true));\nvar_dump(array_search('9', $ids, true));",
+      "output": "bool(true)\nbool(false)\nint(1)\nbool(false)",
+      "notes": [
+        "`array_search()` returns the key, which can be `0`. Compare with `!== false`.",
+        "For many lookups, flip the array and use `isset($flipped[$value])`, which is much faster."
+      ],
+      "tags": [
+        "search",
+        "contains",
+        "strict",
+        "gotcha"
+      ]
+    },
+    {
+      "id": "isset-vs-array-key-exists",
+      "category": "arrays",
+      "title": "isset() vs array_key_exists()",
+      "summary": "`isset()` is false for keys that exist with a null value; `array_key_exists()` is not.",
+      "code": "$data = ['name' => 'Asim', 'phone' => null];\n\nvar_dump(isset($data['phone']));\nvar_dump(array_key_exists('phone', $data));\nvar_dump($data['email'] ?? 'n/a');",
+      "output": "bool(false)\nbool(true)\nstring(3) \"n/a\"",
+      "tags": [
+        "keys",
+        "null",
+        "exists",
+        "??"
+      ]
+    },
+    {
+      "id": "sorting",
+      "category": "arrays",
+      "title": "sort(), asort(), ksort() and friends",
+      "summary": "Pick the function by whether you sort values or keys, and whether keys must be kept.",
+      "code": "$prices = ['tea' => 100, 'coffee' => 250, 'water' => 50];\n\n$copy = $prices; sort($copy);   print_r($copy);  // values, keys reset\n$copy = $prices; asort($copy);  print_r($copy);  // values, keys kept\n$copy = $prices; ksort($copy);  print_r($copy);  // by key\n$copy = $prices; arsort($copy); echo implode(',', array_keys($copy)), \"\\n\";\n\n$files = ['img12.png', 'img10.png', 'img2.png'];\nnatsort($files);\necho implode(',', $files);",
+      "output": "Array\n(\n    [0] => 50\n    [1] => 100\n    [2] => 250\n)\nArray\n(\n    [water] => 50\n    [tea] => 100\n    [coffee] => 250\n)\nArray\n(\n    [coffee] => 250\n    [tea] => 100\n    [water] => 50\n)\ncoffee,tea,water\nimg2.png,img10.png,img12.png",
+      "notes": [
+        "`r` = reverse, `a` = keep keys (associative), `k` = by key, `u` = user callback (`usort`, `uasort`, `uksort`).",
+        "All sort functions work in place and return `true`."
+      ],
+      "tags": [
+        "sort",
+        "asort",
+        "ksort",
+        "arsort",
+        "natsort",
+        "order"
+      ]
+    },
+    {
+      "id": "usort-spaceship",
+      "category": "arrays",
+      "title": "usort() with <=> and multiple fields",
+      "summary": "Compare arrays with the spaceship operator to sort by several fields at once.",
+      "code": "$people = [\n    ['name' => 'Sara', 'age' => 30],\n    ['name' => 'Ali', 'age' => 30],\n    ['name' => 'Omar', 'age' => 25],\n];\n\n// Age descending, then name ascending.\nusort($people, fn ($a, $b) => [$b['age'], $a['name']] <=> [$a['age'], $b['name']]);\n\nforeach ($people as $p) {\n    echo \"{$p['name']} {$p['age']}\\n\";\n}",
+      "output": "Ali 30\nSara 30\nOmar 25",
+      "notes": [
+        "`<=>` returns -1, 0 or 1. Arrays are compared element by element."
+      ],
+      "tags": [
+        "sort",
+        "spaceship",
+        "<=>",
+        "usort",
+        "multisort"
+      ]
+    },
+    {
+      "id": "array-slice-splice",
+      "category": "arrays",
+      "title": "array_slice() and array_splice()",
+      "summary": "`array_slice()` copies a section; `array_splice()` removes or replaces a section in place.",
+      "code": "$letters = ['a', 'b', 'c', 'd', 'e'];\n\nprint_r(array_slice($letters, 1, 2));\nprint_r(array_slice($letters, -2));\n\n$removed = array_splice($letters, 1, 2, ['X']);\necho implode(',', $removed), ' | ', implode(',', $letters);",
+      "output": "Array\n(\n    [0] => b\n    [1] => c\n)\nArray\n(\n    [0] => d\n    [1] => e\n)\nb,c | a,X,d,e",
+      "notes": [
+        "`array_slice()` re-indexes numeric keys unless the fourth argument `preserve_keys` is `true`."
+      ],
+      "tags": [
+        "slice",
+        "splice",
+        "pagination",
+        "remove"
+      ]
+    },
+    {
+      "id": "array-merge-vs-plus",
+      "category": "arrays",
+      "title": "array_merge() vs the + operator",
+      "summary": "`array_merge()` re-indexes numeric keys and lets later string keys win; `+` keeps the left side.",
+      "code": "$a = ['x' => 1, 0 => 'a'];\n$b = ['x' => 2, 0 => 'b'];\n\nprint_r(array_merge($a, $b));\nprint_r($a + $b);\nprint_r([...$a, ...$b]);",
+      "output": "Array\n(\n    [x] => 2\n    [0] => a\n    [1] => b\n)\nArray\n(\n    [x] => 1\n    [0] => a\n)\nArray\n(\n    [x] => 2\n    [0] => a\n    [1] => b\n)",
+      "notes": [
+        "Use `+` for \"defaults\": `$options + $defaults` keeps user options and fills in missing keys.",
+        "`array_replace()` overwrites by key without re-indexing."
+      ],
+      "tags": [
+        "merge",
+        "union",
+        "defaults",
+        "array_replace",
+        "spread"
+      ]
+    },
+    {
+      "id": "array-unique-count-values",
+      "category": "arrays",
+      "title": "array_unique(), array_count_values(), array_flip()",
+      "summary": "Remove duplicates, count occurrences and swap keys with values.",
+      "code": "$tags = ['php', 'mysql', 'php', 'vue', 'mysql', 'php'];\n\necho implode(',', array_unique($tags)), \"\\n\";\nprint_r(array_count_values($tags));\nprint_r(array_flip(['a', 'b']));",
+      "output": "php,mysql,vue\nArray\n(\n    [php] => 3\n    [mysql] => 2\n    [vue] => 1\n)\nArray\n(\n    [a] => 0\n    [b] => 1\n)",
+      "notes": [
+        "`array_unique()` keeps the first key of each value, so wrap it in `array_values()` if you need a list."
+      ],
+      "tags": [
+        "unique",
+        "duplicates",
+        "count",
+        "flip",
+        "frequency"
+      ]
+    },
+    {
+      "id": "array-chunk-fill-range",
+      "category": "arrays",
+      "title": "array_chunk(), array_fill_keys(), range()",
+      "summary": "Batch an array, build arrays with default values and generate sequences.",
+      "code": "echo json_encode(array_chunk([1, 2, 3, 4, 5], 2)), \"\\n\";\necho json_encode(array_fill_keys(['a', 'b'], 0)), \"\\n\";\necho json_encode(range(0, 10, 5)), ' ', json_encode(range('a', 'e')), \"\\n\";\necho json_encode(array_combine(['id', 'name'], [7, 'Ali']));",
+      "output": "[[1,2],[3,4],[5]]\n{\"a\":0,\"b\":0}\n[0,5,10] [\"a\",\"b\",\"c\",\"d\",\"e\"]\n{\"id\":7,\"name\":\"Ali\"}",
+      "tags": [
+        "chunk",
+        "batch",
+        "range",
+        "combine",
+        "fill"
+      ]
+    },
+    {
+      "id": "array-diff-intersect",
+      "category": "arrays",
+      "title": "array_diff() and array_intersect()",
+      "summary": "Values in one array but not another, or in both. `_key` variants compare keys.",
+      "code": "$old = ['php', 'mysql', 'jquery'];\n$new = ['php', 'mysql', 'vue'];\n\necho implode(',', array_diff($old, $new)), ' removed, ';\necho implode(',', array_diff($new, $old)), \" added\\n\";\necho implode(',', array_intersect($old, $new)), \"\\n\";\n\n$input = ['name' => 'Ali', 'role' => 'admin', 'email' => 'a@b.c'];\nprint_r(array_intersect_key($input, array_flip(['name', 'email'])));",
+      "output": "jquery removed, vue added\nphp,mysql\nArray\n(\n    [name] => Ali\n    [email] => a@b.c\n)",
+      "notes": [
+        "`array_intersect_key()` with `array_flip()` is a quick \"only these keys\" whitelist."
+      ],
+      "tags": [
+        "diff",
+        "intersect",
+        "whitelist",
+        "only",
+        "compare"
+      ]
+    },
+    {
+      "id": "destructuring",
+      "category": "arrays",
+      "title": "Array destructuring",
+      "summary": "Unpack arrays into variables, by position or by key, including nested and in `foreach`.",
+      "code": "[$first, , $third] = [1, 2, 3];\necho \"$first $third\\n\";\n\n['name' => $name, 'city' => $city] = ['name' => 'Sara', 'city' => 'Lahore'];\necho \"$name from $city\\n\";\n\n$a = 1; $b = 2;\n[$a, $b] = [$b, $a];\necho \"$a $b\\n\";\n\nforeach ([[1, 'one'], [2, 'two']] as [$number, $word]) {\n    echo \"$number=$word \";\n}",
+      "output": "1 3\nSara from Lahore\n2 1\n1=one 2=two",
+      "notes": [
+        "`list()` is the older spelling of `[...] =`.",
+        "A missing key gives a \"Undefined array key\" warning and null."
+      ],
+      "tags": [
+        "list",
+        "unpack",
+        "swap",
+        "foreach"
+      ]
+    },
+    {
+      "id": "spread-operator",
+      "category": "arrays",
+      "title": "Spread ... in calls and arrays",
+      "summary": "Expand an array into arguments or into another array; collect extra arguments with a variadic.",
+      "code": "function sum(int ...$numbers): int\n{\n    return array_sum($numbers);\n}\n\n$nums = [1, 2, 3];\necho sum(...$nums), ' ', sum(), \"\\n\";\necho json_encode([0, ...$nums, 4]), \"\\n\";\n\n$args = ['length' => 3, 'string' => '7', 'pad_string' => '0', 'pad_type' => STR_PAD_LEFT];\necho str_pad(...$args);",
+      "output": "6 0\n[0,1,2,3,4]\n007",
+      "notes": [
+        "Spreading an array with string keys passes them as named arguments (PHP 8.1+)."
+      ],
+      "tags": [
+        "variadic",
+        "...",
+        "splat",
+        "unpack",
+        "arguments"
+      ]
+    },
+    {
+      "id": "compact-extract",
+      "category": "arrays",
+      "title": "compact()",
+      "summary": "Build an array from variable names, common when passing data to views.",
+      "code": "$title = 'Home';\n$user = 'Asim';\n\nprint_r(compact('title', 'user'));",
+      "output": "Array\n(\n    [title] => Home\n    [user] => Asim\n)",
+      "notes": [
+        "The reverse, `extract()`, creates variables from keys. Avoid it on user input: it can overwrite existing variables."
+      ],
+      "tags": [
+        "compact",
+        "extract",
+        "views"
+      ]
+    },
+    {
+      "id": "generators",
+      "category": "arrays",
+      "title": "Generators with yield",
+      "summary": "Produce values lazily, one at a time, to process big data with little memory.",
+      "code": "function lines(): Generator\n{\n    foreach (['first', 'second', 'third'] as $number => $line) {\n        yield $number + 1 => $line;\n    }\n    return 'done';\n}\n\n$gen = lines();\nforeach ($gen as $lineNo => $line) {\n    echo \"$lineNo: $line\\n\";\n}\necho $gen->getReturn(), \"\\n\";\n\nfunction evens(): Generator\n{\n    yield 2;\n    yield from [4, 6];\n}\necho implode(',', iterator_to_array(evens(), false));",
+      "output": "1: first\n2: second\n3: third\ndone\n2,4,6",
+      "notes": [
+        "A generator runs only as far as needed, so reading a 2 GB file line by line keeps memory flat.",
+        "`iterator_to_array($gen, false)` ignores keys, which matters with `yield from` because keys repeat."
+      ],
+      "tags": [
+        "yield",
+        "lazy",
+        "memory",
+        "iterator",
+        "yield from"
       ]
     }
   ]
