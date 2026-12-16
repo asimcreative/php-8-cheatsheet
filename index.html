@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PHP 8 Cheat Sheet: PHP 8.0 to 8.4 features with examples</title>
+  <meta name="description" content="Searchable PHP 8 cheat sheet covering PHP 8.0, 8.1, 8.2, 8.3 and 8.4: match, enums, readonly, property hooks, asymmetric visibility, array_find and more, each with a tiny tested example.">
+  <meta name="author" content="Muhammad Asim Saleem">
+  <meta name="theme-color" content="#030807">
+  <link rel="canonical" href="https://asimcreative.github.io/php-8-cheatsheet/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PHP 8 Cheat Sheet">
+  <meta property="og:title" content="PHP 8 Cheat Sheet: PHP 8.0 to 8.4 features with examples">
+  <meta property="og:description" content="Every PHP 8.x feature with a tiny tested example, plus strings, arrays, OOP and error handling. Instant search, works offline.">
+  <meta property="og:url" content="https://asimcreative.github.io/php-8-cheatsheet/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PHP 8 Cheat Sheet">
+  <meta name="twitter:description" content="PHP 8.0 to 8.4 features with tiny tested examples. Instant search, works offline.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "PHP 8 Cheat Sheet",
+    "description": "PHP 8.0 to 8.4 features with tiny tested examples, plus common string and array functions, OOP and error handling.",
+    "url": "https://asimcreative.github.io/php-8-cheatsheet/",
+    "inLanguage": "en",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+  }
+  </script>
+  <script>
+    // Apply the saved or preferred theme before first paint.
+    (function () {
+      try {
+        var saved = localStorage.getItem('php8cs-theme');
+        var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to the cheat sheet</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="PHP 8 Cheat Sheet home">
+        <span class="brand-mark" aria-hidden="true">8.x</span>
+        <span class="brand-text">php<span class="brand-dim">.cheatsheet</span></span>
+      </a>
+      <div class="header-actions">
+        <a class="header-link" href="https://github.com/asimcreative/php-8-cheatsheet/blob/main/CHEATSHEET.md">Markdown</a>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-button" href="https://github.com/asimcreative/php-8-cheatsheet" aria-label="Source on GitHub" title="Source on GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-fill"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="page-title">
+      <h1 id="page-title">PHP 8 cheat sheet, <span class="accent">8.0 to 8.4.</span></h1>
+      <p class="lead">Every modern PHP feature with a tiny example and its real output, plus the string, array, OOP and error-handling bits you look up every week. Press <kbd>/</kbd> to search.</p>
+
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label for="search" class="visually-hidden">Search the cheat sheet</label>
+        <input id="search" type="search" autocomplete="off" spellcheck="false" aria-describedby="status"
+               placeholder="Search: enum, ?->, readonly, array_find, hooks">
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <nav class="chips" id="categories" aria-label="Filter by category"></nav>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="wrap results" id="results" tabindex="-1">
+      <noscript>
+        <p class="empty">This page needs JavaScript for search and filters. The full cheat sheet is also available as
+          <a href="https://github.com/asimcreative/php-8-cheatsheet/blob/main/CHEATSHEET.md">plain Markdown</a>.</p>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <p>Built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>.
+        Code under the MIT license, content under CC BY 4.0.</p>
+      <p class="footer-dim">Examples verified with PHP 8.3. Entries marked 8.4 need PHP 8.4 or newer.
+        Not affiliated with The PHP Group.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
