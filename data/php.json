@@ -7,6 +7,11 @@
       "id": "php-8-0",
       "name": "PHP 8.0",
       "description": "Released November 2020: named arguments, match, nullsafe, union types, attributes."
+    },
+    {
+      "id": "php-8-1",
+      "name": "PHP 8.1",
+      "description": "Released November 2021: enums, readonly properties, first-class callables, fibers."
     }
   ],
   "entries": [
@@ -353,6 +358,248 @@
         "opcache",
         "performance",
         "php.ini"
+      ]
+    },
+    {
+      "id": "enums-pure",
+      "category": "php-8-1",
+      "title": "Enums (pure)",
+      "since": "8.1",
+      "summary": "A closed set of named values that are real objects, with methods and exhaustive `match`.",
+      "code": "enum Suit\n{\n    case Hearts;\n    case Spades;\n\n    public function color(): string\n    {\n        return match ($this) {\n            Suit::Hearts => 'Red',\n            Suit::Spades => 'Black',\n        };\n    }\n}\n\n$suit = Suit::Hearts;\necho $suit->name, ' is ', $suit->color(), \"\\n\";\nvar_dump($suit === Suit::Hearts);\nvar_dump($suit instanceof UnitEnum);",
+      "output": "Hearts is Red\nbool(true)\nbool(true)",
+      "notes": [
+        "Each case is a singleton, so compare with `===`.",
+        "Enums cannot be created with `new`, cannot have properties and cannot be extended.",
+        "Enum objects cannot be array keys. Use `->name` or `->value` as the key instead."
+      ],
+      "tags": [
+        "enum",
+        "UnitEnum",
+        "cases"
+      ]
+    },
+    {
+      "id": "enums-backed",
+      "category": "php-8-1",
+      "title": "Backed enums: from(), tryFrom(), cases()",
+      "since": "8.1",
+      "summary": "Give each case an `int` or `string` value to store in a database or send over JSON.",
+      "code": "enum Status: string\n{\n    case Draft = 'draft';\n    case Published = 'published';\n\n    public function label(): string\n    {\n        return ucfirst($this->value);\n    }\n}\n\necho Status::from('draft')->label(), \"\\n\";\nvar_dump(Status::tryFrom('archived'));\necho implode(', ', array_column(Status::cases(), 'value')), \"\\n\";\necho json_encode(['status' => Status::Published]);",
+      "output": "Draft\nNULL\ndraft, published\n{\"status\":\"published\"}",
+      "notes": [
+        "`from()` throws `ValueError` for an unknown value; `tryFrom()` returns null.",
+        "Backing type must be `int` or `string`, and every case needs a unique value.",
+        "Backed enums serialize to their value in `json_encode()`. Pure enums cannot be JSON encoded."
+      ],
+      "tags": [
+        "enum",
+        "BackedEnum",
+        "from",
+        "tryFrom",
+        "cases",
+        "json"
+      ]
+    },
+    {
+      "id": "enums-interfaces-constants",
+      "category": "php-8-1",
+      "title": "Enum interfaces, constants and static methods",
+      "since": "8.1",
+      "summary": "Enums can implement interfaces, declare constants (including aliases to cases) and static helpers.",
+      "code": "interface HasLabel\n{\n    public function label(): string;\n}\n\nenum Size: int implements HasLabel\n{\n    case Small = 1;\n    case Large = 2;\n\n    const DEFAULT = self::Small;\n\n    public static function fromLabel(string $label): self\n    {\n        foreach (self::cases() as $case) {\n            if ($case->label() === $label) {\n                return $case;\n            }\n        }\n        throw new ValueError(\"Unknown size $label\");\n    }\n\n    public function label(): string\n    {\n        return strtolower($this->name);\n    }\n}\n\necho Size::DEFAULT->label(), ' ', Size::fromLabel('large')->value;",
+      "output": "small 2",
+      "notes": [
+        "Enums may use traits as long as the trait has no properties."
+      ],
+      "tags": [
+        "enum",
+        "interface",
+        "const"
+      ]
+    },
+    {
+      "id": "readonly-properties",
+      "category": "php-8-1",
+      "title": "readonly properties",
+      "since": "8.1",
+      "summary": "A property that can be written once, from inside the class, and never changed again.",
+      "code": "final class Money\n{\n    public function __construct(\n        public readonly int $amount,\n        public readonly string $currency,\n    ) {}\n\n    public function add(int $amount): static\n    {\n        return new static($this->amount + $amount, $this->currency);\n    }\n}\n\n$price = new Money(500, 'PKR');\n$total = $price->add(250);\necho $total->amount, ' ', $total->currency, \"\\n\";\n\ntry {\n    $price->amount = 1;\n} catch (Error $e) {\n    echo $e->getMessage();\n}",
+      "output": "750 PKR\nCannot modify readonly property Money::$amount",
+      "notes": [
+        "Must be typed, and cannot have a default value (use a promoted constructor parameter instead).",
+        "Readonly is shallow: an object stored in a readonly property can still change internally.",
+        "Cloning copies the values. Since 8.3 you can reinitialize readonly properties inside `__clone()`."
+      ],
+      "tags": [
+        "readonly",
+        "immutable",
+        "value object"
+      ]
+    },
+    {
+      "id": "first-class-callables",
+      "category": "php-8-1",
+      "title": "First-class callable syntax",
+      "since": "8.1",
+      "summary": "Turn any function or method into a `Closure` with `name(...)`.",
+      "code": "$upper = strtoupper(...);\necho $upper('php'), \"\\n\";\n\nclass Slugger\n{\n    public function slug(string $text): string\n    {\n        return strtolower(str_replace(' ', '-', $text));\n    }\n}\n\n$slug = (new Slugger())->slug(...);\necho implode(',', array_map($slug, ['Hello World', 'PHP 8'])), \"\\n\";\necho get_class($slug);",
+      "output": "PHP\nhello-world,php-8\nClosure",
+      "notes": [
+        "Works with `func(...)`, `$obj->method(...)`, `Foo::method(...)` and `$closure(...)`.",
+        "Unlike string callables, scope and visibility are checked where the closure is created, and static analysers understand it.",
+        "Cannot be combined with the nullsafe operator: `$obj?->method(...)` is a compile error."
+      ],
+      "tags": [
+        "closure",
+        "callable",
+        "(...)"
+      ]
+    },
+    {
+      "id": "new-in-initializers",
+      "category": "php-8-1",
+      "title": "new in initializers",
+      "since": "8.1",
+      "summary": "Use `new` in parameter defaults, static variables, global constants and attribute arguments.",
+      "code": "interface Logger\n{\n    public function log(string $message): void;\n}\n\nclass NullLogger implements Logger\n{\n    public function log(string $message): void {}\n}\n\nclass EchoLogger implements Logger\n{\n    public function log(string $message): void\n    {\n        echo $message, \"\\n\";\n    }\n}\n\nclass Service\n{\n    public function __construct(private Logger $logger = new NullLogger()) {}\n\n    public function run(): void\n    {\n        $this->logger->log('running');\n    }\n}\n\n(new Service())->run();\n(new Service(new EchoLogger()))->run();",
+      "output": "running",
+      "notes": [
+        "Still not allowed in property defaults or class constants."
+      ],
+      "tags": [
+        "default parameters",
+        "dependency injection",
+        "new"
+      ]
+    },
+    {
+      "id": "intersection-types",
+      "category": "php-8-1",
+      "title": "Pure intersection types",
+      "since": "8.1",
+      "summary": "Require a value that implements several interfaces at once: `Countable&Traversable`.",
+      "code": "function describe(Countable&Traversable $items): string\n{\n    $values = [];\n    foreach ($items as $item) {\n        $values[] = $item;\n    }\n    return count($items) . ': ' . implode(',', $values);\n}\n\necho describe(new ArrayObject([1, 2, 3]));",
+      "output": "3: 1,2,3",
+      "notes": [
+        "Only class and interface names are allowed. Mixing with `|` needs DNF types (PHP 8.2)."
+      ],
+      "tags": [
+        "types",
+        "&",
+        "interfaces"
+      ]
+    },
+    {
+      "id": "never-return-type",
+      "category": "php-8-1",
+      "title": "never return type",
+      "since": "8.1",
+      "summary": "Marks a function that always throws or exits, so tools know the code after it is unreachable.",
+      "code": "function redirect(string $url): never\n{\n    echo \"Redirecting to $url\";\n    exit;\n}\n\nredirect('/login');\necho 'never printed';",
+      "output": "Redirecting to /login",
+      "notes": [
+        "If a `never` function returns, even implicitly, PHP throws a `TypeError`."
+      ],
+      "tags": [
+        "types",
+        "exit",
+        "throw"
+      ]
+    },
+    {
+      "id": "final-class-constants",
+      "category": "php-8-1",
+      "title": "final class constants",
+      "since": "8.1",
+      "summary": "Stop child classes from overriding a constant. Interface constants became overridable unless final.",
+      "code": "class Base\n{\n    final public const VERSION = '1.0';\n}\n\n// class Child extends Base { public const VERSION = '2.0'; }\n// Fatal error: Child::VERSION cannot override final constant Base::VERSION\n\necho Base::VERSION;",
+      "output": "1.0",
+      "tags": [
+        "const",
+        "final",
+        "inheritance"
+      ]
+    },
+    {
+      "id": "fibers",
+      "category": "php-8-1",
+      "title": "Fibers",
+      "since": "8.1",
+      "summary": "Pause a function mid-way with `Fiber::suspend()` and resume it later. The building block for async libraries.",
+      "code": "$fiber = new Fiber(function (string $start): string {\n    $received = Fiber::suspend(\"$start -> suspended\");\n    return \"resumed with $received\";\n});\n\necho $fiber->start('started'), \"\\n\";\n$fiber->resume('data');\necho $fiber->getReturn();",
+      "output": "started -> suspended\nresumed with data",
+      "notes": [
+        "Fibers are cooperative, not parallel: only one runs at a time, in the same thread.",
+        "You will rarely use them directly. Libraries such as Revolt, AMPHP and ReactPHP build on them."
+      ],
+      "tags": [
+        "async",
+        "concurrency",
+        "coroutine",
+        "Fiber::suspend"
+      ]
+    },
+    {
+      "id": "array-unpacking-string-keys",
+      "category": "php-8-1",
+      "title": "Array unpacking with string keys",
+      "since": "8.1",
+      "summary": "The spread operator now works on arrays with string keys; later keys win, like `array_merge()`.",
+      "code": "$defaults = ['color' => 'red', 'size' => 'M'];\n$custom = ['size' => 'L'];\n\nprint_r([...$defaults, ...$custom, 'qty' => 2]);",
+      "output": "Array\n(\n    [color] => red\n    [size] => L\n    [qty] => 2\n)",
+      "tags": [
+        "spread",
+        "...",
+        "array_merge",
+        "arrays"
+      ]
+    },
+    {
+      "id": "array-is-list",
+      "category": "php-8-1",
+      "title": "array_is_list()",
+      "since": "8.1",
+      "summary": "True when the keys are exactly 0, 1, 2, ... in order, which is what `json_encode()` turns into a JSON array.",
+      "code": "var_dump(array_is_list(['a', 'b', 'c']));\nvar_dump(array_is_list([1 => 'a', 2 => 'b']));\nvar_dump(array_is_list(['x' => 1]));\nvar_dump(array_is_list([]));",
+      "output": "bool(true)\nbool(false)\nbool(false)\nbool(true)",
+      "tags": [
+        "arrays",
+        "json",
+        "list"
+      ]
+    },
+    {
+      "id": "explicit-octal",
+      "category": "php-8-1",
+      "title": "Explicit octal notation 0o",
+      "since": "8.1",
+      "summary": "Write octal numbers with a clear `0o` prefix, like `0x` for hex and `0b` for binary.",
+      "code": "var_dump(0o755 === 0755);\necho 0o755, \"\\n\";\necho octdec('755');",
+      "output": "bool(true)\n493\n493",
+      "tags": [
+        "numbers",
+        "permissions",
+        "chmod"
+      ]
+    },
+    {
+      "id": "return-type-will-change",
+      "category": "php-8-1",
+      "title": "#[\\ReturnTypeWillChange]",
+      "since": "8.1",
+      "summary": "Internal methods gained tentative return types. Add the type, or this attribute, to silence the deprecation.",
+      "code": "class Collection implements Countable\n{\n    #[\\ReturnTypeWillChange]\n    public function count()\n    {\n        return 0;\n    }\n}\n\necho count(new Collection());",
+      "output": "0",
+      "notes": [
+        "Without a return type or the attribute, PHP 8.1 prints \"Deprecated: Return type of Collection::count() should either be compatible with Countable::count(): int, ...\".",
+        "Best fix when you only support PHP 8.1+: declare `public function count(): int`."
+      ],
+      "tags": [
+        "deprecation",
+        "attributes",
+        "Countable",
+        "tentative return types"
       ]
     }
   ]
