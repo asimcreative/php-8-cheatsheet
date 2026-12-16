@@ -12,6 +12,11 @@
       "id": "php-8-1",
       "name": "PHP 8.1",
       "description": "Released November 2021: enums, readonly properties, first-class callables, fibers."
+    },
+    {
+      "id": "php-8-2",
+      "name": "PHP 8.2",
+      "description": "Released December 2022: readonly classes, DNF types, the Random extension."
     }
   ],
   "entries": [
@@ -600,6 +605,191 @@
         "attributes",
         "Countable",
         "tentative return types"
+      ]
+    },
+    {
+      "id": "readonly-classes",
+      "category": "php-8-2",
+      "title": "readonly classes",
+      "since": "8.2",
+      "summary": "Mark the class `readonly` and every declared property becomes readonly; dynamic properties are forbidden.",
+      "code": "readonly class Coordinates\n{\n    public function __construct(\n        public float $lat,\n        public float $lng,\n    ) {}\n}\n\n$here = new Coordinates(31.5204, 74.3587);\necho \"$here->lat, $here->lng\\n\";\n\ntry {\n    $here->lat = 0.0;\n} catch (Error $e) {\n    echo $e->getMessage();\n}",
+      "output": "31.5204, 74.3587\nCannot modify readonly property Coordinates::$lat",
+      "notes": [
+        "All properties must be typed, and static properties are not allowed.",
+        "In 8.2 a readonly class can only be extended by another readonly class (and vice versa)."
+      ],
+      "tags": [
+        "readonly",
+        "immutable",
+        "value object",
+        "dto"
+      ]
+    },
+    {
+      "id": "dnf-types",
+      "category": "php-8-2",
+      "title": "DNF types",
+      "since": "8.2",
+      "summary": "Combine union and intersection types: `(A&B)|null`. Intersections must be grouped in parentheses.",
+      "code": "interface HasId\n{\n    public function id(): int;\n}\n\ninterface HasSlug\n{\n    public function slug(): string;\n}\n\nclass Page implements HasId, HasSlug\n{\n    public function id(): int { return 7; }\n    public function slug(): string { return 'about'; }\n}\n\nfunction routeKey((HasId&HasSlug)|string|null $item): string\n{\n    return match (true) {\n        $item === null => 'none',\n        is_string($item) => $item,\n        default => $item->id() . '-' . $item->slug(),\n    };\n}\n\necho routeKey(new Page()), ' ', routeKey('home'), ' ', routeKey(null);",
+      "output": "7-about home none",
+      "notes": [
+        "DNF means Disjunctive Normal Form: an OR of ANDs. `A&(B|C)` is not allowed; write `(A&B)|(A&C)`."
+      ],
+      "tags": [
+        "types",
+        "intersection",
+        "union",
+        "&",
+        "|"
+      ]
+    },
+    {
+      "id": "null-false-true-types",
+      "category": "php-8-2",
+      "title": "null, false and true as standalone types",
+      "since": "8.2",
+      "summary": "`null` and `false` can be used on their own, and `true` is a new type.",
+      "code": "function alwaysFalse(): false { return false; }\nfunction alwaysTrue(): true { return true; }\nfunction nothing(): null { return null; }\n\nvar_dump(alwaysFalse(), alwaysTrue(), nothing());",
+      "output": "bool(false)\nbool(true)\nNULL",
+      "notes": [
+        "`true|false` is not allowed: write `bool`. `false` was usable only inside unions before 8.2."
+      ],
+      "tags": [
+        "types",
+        "bool"
+      ]
+    },
+    {
+      "id": "constants-in-traits",
+      "category": "php-8-2",
+      "title": "Constants in traits",
+      "since": "8.2",
+      "summary": "Traits can declare constants, accessed through the class that uses the trait.",
+      "code": "trait HasVersion\n{\n    public const VERSION = '2.1';\n\n    public function version(): string\n    {\n        return self::VERSION;\n    }\n}\n\nclass Api\n{\n    use HasVersion;\n}\n\necho Api::VERSION, ' ', (new Api())->version();",
+      "output": "2.1 2.1",
+      "notes": [
+        "Reading `HasVersion::VERSION` directly on the trait is an error."
+      ],
+      "tags": [
+        "traits",
+        "const"
+      ]
+    },
+    {
+      "id": "dynamic-properties-deprecated",
+      "category": "php-8-2",
+      "title": "Dynamic properties are deprecated",
+      "since": "8.2",
+      "summary": "Writing to an undeclared property raises a deprecation. Declare it, or opt in with `#[\\AllowDynamicProperties]`.",
+      "code": "#[AllowDynamicProperties]\nclass Legacy {}\n\nclass Strict {}\n\n$legacy = new Legacy();\n$legacy->anything = 'fine';\necho $legacy->anything, \"\\n\";\n\nset_error_handler(function (int $level, string $message): bool {\n    echo $message;\n    return true;\n});\n\n$strict = new Strict();\n$strict->oops = 1;",
+      "output": "fine\nCreation of dynamic property Strict::$oops is deprecated",
+      "notes": [
+        "`stdClass` and classes with `__get()`/`__set()` are not affected.",
+        "Readonly classes never allow dynamic properties, attribute or not."
+      ],
+      "tags": [
+        "deprecation",
+        "properties",
+        "AllowDynamicProperties"
+      ]
+    },
+    {
+      "id": "random-extension",
+      "category": "php-8-2",
+      "title": "Random\\Randomizer",
+      "since": "8.2",
+      "summary": "An object-oriented random API with swappable engines. Seed an engine for reproducible results.",
+      "code": "// Seeded engine: the same output on every run (tests, fixtures).\n$seeded = new Random\\Randomizer(new Random\\Engine\\Mt19937(42));\necho $seeded->getInt(1, 100), \"\\n\";\necho $seeded->shuffleBytes('abcdef'), \"\\n\";\n\n// Default engine is cryptographically secure.\n$secure = new Random\\Randomizer();\necho strlen($secure->getBytes(16)), \"\\n\";\necho count($secure->shuffleArray([1, 2, 3]));",
+      "output": "43\ndeacbf\n16\n3",
+      "notes": [
+        "Engines: `Secure` (default, uses the OS CSPRNG), `Mt19937`, `PcgOneseq128XslRr64`, `Xoshiro256StarStar`.",
+        "Methods include `getInt()`, `nextInt()`, `getBytes()`, `shuffleArray()`, `shuffleBytes()` and `pickArrayKeys()`. `getFloat()` and `nextFloat()` arrived in 8.3."
+      ],
+      "tags": [
+        "random",
+        "rand",
+        "mt_rand",
+        "shuffle",
+        "seed"
+      ]
+    },
+    {
+      "id": "sensitive-parameter",
+      "category": "php-8-2",
+      "title": "#[\\SensitiveParameter]",
+      "since": "8.2",
+      "summary": "Hide secrets from stack traces: the argument is replaced with a `SensitiveParameterValue` object.",
+      "code": "function login(string $user, #[\\SensitiveParameter] string $password): void\n{\n    throw new RuntimeException('Login failed');\n}\n\ntry {\n    login('asim', 'hunter2');\n} catch (RuntimeException $e) {\n    $args = $e->getTrace()[0]['args'];\n    echo $args[0], ' / ', get_class($args[1]);\n}",
+      "output": "asim / SensitiveParameterValue",
+      "notes": [
+        "Arguments only appear in traces when `zend.exception_ignore_args` is Off (production php.ini turns it On)."
+      ],
+      "tags": [
+        "security",
+        "stack trace",
+        "passwords",
+        "attributes"
+      ]
+    },
+    {
+      "id": "enum-properties-in-constants",
+      "category": "php-8-2",
+      "title": "Enum properties in constant expressions",
+      "since": "8.2",
+      "summary": "Use `->value` and `->name` of enum cases in class constants and other constant expressions.",
+      "code": "enum Status: string\n{\n    case Active = 'active';\n}\n\nclass Config\n{\n    const DEFAULT_STATUS = Status::Active->value;\n}\n\necho Config::DEFAULT_STATUS;",
+      "output": "active",
+      "tags": [
+        "enum",
+        "const"
+      ]
+    },
+    {
+      "id": "dollar-brace-interpolation-deprecated",
+      "category": "php-8-2",
+      "title": "\"${var}\" interpolation is deprecated",
+      "since": "8.2",
+      "summary": "Use `\"$var\"` or `\"{$var}\"` in strings. The `\"${var}\"` and `\"${expr}\"` forms raise a deprecation.",
+      "code": "$name = 'PHP';\n$user = ['name' => 'Asim'];\n\necho \"Hello $name\\n\";\necho \"Hello {$name}\\n\";\necho \"Hello {$user['name']}\";\n// \"Hello ${name}\" is deprecated since 8.2",
+      "output": "Hello PHP\nHello PHP\nHello Asim",
+      "tags": [
+        "strings",
+        "interpolation",
+        "deprecation"
+      ]
+    },
+    {
+      "id": "str-split-empty",
+      "category": "php-8-2",
+      "title": "str_split(\"\") returns an empty array",
+      "since": "8.2",
+      "summary": "Before 8.2 it returned `[\"\"]`. Check code that counts the parts.",
+      "code": "var_dump(str_split(''));\nprint_r(str_split('abcde', 2));",
+      "output": "array(0) {\n}\nArray\n(\n    [0] => ab\n    [1] => cd\n    [2] => e\n)",
+      "notes": [
+        "Also in 8.2: `strtolower()`, `strtoupper()` and friends are no longer locale-sensitive. Use `mb_strtolower()` for non-ASCII text."
+      ],
+      "tags": [
+        "strings",
+        "str_split",
+        "backward compatibility"
+      ]
+    },
+    {
+      "id": "ini-parse-quantity",
+      "category": "php-8-2",
+      "title": "ini_parse_quantity()",
+      "since": "8.2",
+      "summary": "Convert shorthand sizes such as `256M` or `1G` from php.ini into bytes.",
+      "code": "echo ini_parse_quantity('256M'), \"\\n\";\necho ini_parse_quantity('1G'), \"\\n\";\necho ini_parse_quantity('512K');",
+      "output": "268435456\n1073741824\n524288",
+      "tags": [
+        "php.ini",
+        "memory_limit",
+        "upload_max_filesize",
+        "bytes"
       ]
     }
   ]
