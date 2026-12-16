@@ -1,0 +1,359 @@
+{
+  "title": "PHP 8 Cheat Sheet",
+  "description": "PHP 8.0 to 8.4 features with tiny examples, plus common string and array functions, OOP and error handling.",
+  "testedWith": "PHP 8.3",
+  "categories": [
+    {
+      "id": "php-8-0",
+      "name": "PHP 8.0",
+      "description": "Released November 2020: named arguments, match, nullsafe, union types, attributes."
+    }
+  ],
+  "entries": [
+    {
+      "id": "named-arguments",
+      "category": "php-8-0",
+      "title": "Named arguments",
+      "since": "8.0",
+      "summary": "Pass arguments by parameter name, in any order, and skip optional ones you do not need.",
+      "code": "function makeUser(string $name, int $age = 0, bool $admin = false): string\n{\n    return \"$name ($age)\" . ($admin ? ' admin' : '');\n}\n\necho makeUser('Asim', admin: true), \"\\n\";\necho str_pad(string: '7', length: 3, pad_string: '0', pad_type: STR_PAD_LEFT);",
+      "output": "Asim (0) admin\n007",
+      "notes": [
+        "Positional arguments must come before named ones.",
+        "Parameter names become part of your public API: renaming a parameter can break callers.",
+        "Works with internal functions too, using the names from the PHP manual."
+      ],
+      "tags": [
+        "arguments",
+        "parameters",
+        "function call"
+      ]
+    },
+    {
+      "id": "match-expression",
+      "category": "php-8-0",
+      "title": "match expression",
+      "since": "8.0",
+      "summary": "A `switch` that returns a value, compares with `===` and never falls through.",
+      "code": "$status = 404;\n\necho match (true) {\n    $status >= 500 => 'server error',\n    $status >= 400 => 'client error',\n    default => 'ok',\n}, \"\\n\";\n\necho match ($status) {\n    200, 201 => 'success',\n    404 => 'not found',\n    default => 'other',\n};",
+      "output": "client error\nnot found",
+      "notes": [
+        "Comparison is strict: `match ('1') { 1 => ... }` does not match.",
+        "A value with no matching arm and no `default` throws `UnhandledMatchError`.",
+        "Each arm is a single expression. Use a function call (or `throw`) when you need more."
+      ],
+      "tags": [
+        "switch",
+        "conditional",
+        "UnhandledMatchError"
+      ]
+    },
+    {
+      "id": "nullsafe-operator",
+      "category": "php-8-0",
+      "title": "Nullsafe operator ?->",
+      "since": "8.0",
+      "summary": "Call a method or read a property only when the left side is not null; otherwise the whole chain is null.",
+      "code": "class Address\n{\n    public function __construct(public ?string $city = null) {}\n}\n\nclass User\n{\n    public function __construct(public ?Address $address = null) {}\n}\n\n$withCity = new User(new Address('Lahore'));\n$noAddress = new User();\n\nvar_dump($withCity->address?->city);\nvar_dump($noAddress->address?->city);",
+      "output": "string(6) \"Lahore\"\nNULL",
+      "notes": [
+        "Short-circuits: once a link is null, the rest of the chain (including method arguments) is not evaluated.",
+        "Read only: `$user?->name = 'x'` is a compile error.",
+        "Unlike `??`, it does not suppress \"undefined variable\" or \"undefined property\" warnings."
+      ],
+      "tags": [
+        "null",
+        "optional chaining",
+        "?->"
+      ]
+    },
+    {
+      "id": "constructor-promotion",
+      "category": "php-8-0",
+      "title": "Constructor property promotion",
+      "since": "8.0",
+      "summary": "Declare and assign properties straight from the constructor signature.",
+      "code": "class Point\n{\n    public function __construct(\n        public int $x = 0,\n        public int $y = 0,\n        private string $label = 'origin',\n    ) {}\n\n    public function label(): string\n    {\n        return $this->label;\n    }\n}\n\n$p = new Point(3, 4);\necho \"$p->x,$p->y \", $p->label();",
+      "output": "3,4 origin",
+      "notes": [
+        "Only allowed in constructors, and not in abstract constructors or interfaces.",
+        "Promoted and normal parameters can be mixed. Variadic parameters cannot be promoted.",
+        "Trailing commas in parameter lists are allowed since 8.0, which keeps diffs clean."
+      ],
+      "tags": [
+        "constructor",
+        "properties",
+        "dto"
+      ]
+    },
+    {
+      "id": "union-types",
+      "category": "php-8-0",
+      "title": "Union types",
+      "since": "8.0",
+      "summary": "Accept or return one of several types: `int|string`, `array|false`, `Foo|null`.",
+      "code": "function formatId(int|string $id): string\n{\n    return is_int($id) ? sprintf('#%05d', $id) : strtoupper($id);\n}\n\necho formatId(42), ' ', formatId('ab-1');",
+      "output": "#00042 AB-1",
+      "notes": [
+        "`?Foo` is shorthand for `Foo|null`, but `?` cannot be combined with other union members.",
+        "`void` cannot be part of a union. Duplicate or redundant types (`int|INT`, `object|Foo`) are compile errors.",
+        "`false` is allowed as a union member (`int|false`), the pattern many internal functions use."
+      ],
+      "tags": [
+        "types",
+        "type declarations",
+        "|"
+      ]
+    },
+    {
+      "id": "mixed-type",
+      "category": "php-8-0",
+      "title": "mixed type",
+      "since": "8.0",
+      "summary": "Explicitly say \"any value\", including null. Useful where a type was previously left out on purpose.",
+      "code": "function describe(mixed $value): string\n{\n    return get_debug_type($value);\n}\n\necho describe(1), ' ', describe(null), ' ', describe([1]), ' ', describe(new ArrayObject());",
+      "output": "int null array ArrayObject",
+      "notes": [
+        "`mixed` already includes null, so `?mixed` is an error.",
+        "A child class may narrow a `mixed` return type, but not widen a parameter beyond it."
+      ],
+      "tags": [
+        "types",
+        "any"
+      ]
+    },
+    {
+      "id": "get-debug-type",
+      "category": "php-8-0",
+      "title": "get_debug_type()",
+      "since": "8.0",
+      "summary": "The type name as you would write it in a type declaration: `int`, `float`, `null`, or the class name.",
+      "code": "$values = [1, 1.5, 'a', true, null, [], new DateTime()];\n\necho implode(' ', array_map('get_debug_type', $values)), \"\\n\";\necho implode(' ', array_map('gettype', $values));",
+      "output": "int float string bool null array DateTime\ninteger double string boolean NULL array object",
+      "notes": [
+        "`gettype()` returns legacy names like `double`, `boolean` and `NULL`; prefer `get_debug_type()` in error messages.",
+        "Anonymous classes report as `class@anonymous`."
+      ],
+      "tags": [
+        "types",
+        "gettype",
+        "debug"
+      ]
+    },
+    {
+      "id": "static-return-type",
+      "category": "php-8-0",
+      "title": "static return type",
+      "since": "8.0",
+      "summary": "Return \"an instance of the class this was called on\", ideal for fluent APIs and named constructors.",
+      "code": "class Model\n{\n    public static function make(): static\n    {\n        return new static();\n    }\n}\n\nclass Post extends Model {}\n\necho get_class(Post::make());",
+      "output": "Post",
+      "notes": [
+        "Only valid as a return type, not for parameters or properties."
+      ],
+      "tags": [
+        "late static binding",
+        "fluent",
+        "factory"
+      ]
+    },
+    {
+      "id": "throw-expression",
+      "category": "php-8-0",
+      "title": "throw as an expression",
+      "since": "8.0",
+      "summary": "Use `throw` inside `??`, `?:`, ternaries and arrow functions.",
+      "code": "function requireKey(array $config, string $key): string\n{\n    return $config[$key] ?? throw new InvalidArgumentException(\"Missing $key\");\n}\n\ntry {\n    requireKey(['APP_ENV' => 'local'], 'APP_KEY');\n} catch (InvalidArgumentException $e) {\n    echo $e->getMessage();\n}",
+      "output": "Missing APP_KEY",
+      "tags": [
+        "exceptions",
+        "null coalescing",
+        "??"
+      ]
+    },
+    {
+      "id": "attributes",
+      "category": "php-8-0",
+      "title": "Attributes #[...]",
+      "since": "8.0",
+      "summary": "Structured metadata on classes, methods, properties, parameters and constants, read through Reflection.",
+      "code": "#[Attribute(Attribute::TARGET_METHOD)]\nfinal class Route\n{\n    public function __construct(public string $path, public string $method = 'GET') {}\n}\n\nclass PostController\n{\n    #[Route('/posts', method: 'POST')]\n    public function store(): void {}\n}\n\n$method = new ReflectionMethod(PostController::class, 'store');\nforeach ($method->getAttributes(Route::class) as $attribute) {\n    $route = $attribute->newInstance();\n    echo \"$route->method $route->path\";\n}",
+      "output": "POST /posts",
+      "notes": [
+        "Attributes do nothing on their own. Code (a framework, a test runner) has to read them with Reflection.",
+        "The attribute class is only loaded and validated when `newInstance()` is called.",
+        "Built-in attributes include `#[\\Attribute]`, `#[\\ReturnTypeWillChange]` (8.1), `#[\\AllowDynamicProperties]`, `#[\\SensitiveParameter]` (8.2), `#[\\Override]` (8.3) and `#[\\Deprecated]` (8.4)."
+      ],
+      "tags": [
+        "annotations",
+        "reflection",
+        "metadata",
+        "#["
+      ]
+    },
+    {
+      "id": "str-contains-starts-ends",
+      "category": "php-8-0",
+      "title": "str_contains(), str_starts_with(), str_ends_with()",
+      "since": "8.0",
+      "summary": "Readable substring checks that return a plain bool, no more `strpos() !== false`.",
+      "code": "$url = 'https://www.asimsaleem.dev/blog';\n\nvar_dump(str_contains($url, 'asimsaleem'));\nvar_dump(str_starts_with($url, 'https://'));\nvar_dump(str_ends_with($url, '.php'));\nvar_dump(str_contains($url, ''));",
+      "output": "bool(true)\nbool(true)\nbool(false)\nbool(true)",
+      "notes": [
+        "All three are case-sensitive and byte-based. Lowercase both sides (or use `stripos()`) for case-insensitive checks.",
+        "An empty needle always returns `true`."
+      ],
+      "tags": [
+        "strings",
+        "strpos",
+        "substring"
+      ]
+    },
+    {
+      "id": "non-capturing-catch",
+      "category": "php-8-0",
+      "title": "Catch without a variable",
+      "since": "8.0",
+      "summary": "Leave out the exception variable when you do not use it.",
+      "code": "try {\n    intdiv(1, 0);\n} catch (DivisionByZeroError) {\n    echo 'Cannot divide by zero';\n}",
+      "output": "Cannot divide by zero",
+      "tags": [
+        "exceptions",
+        "try catch"
+      ]
+    },
+    {
+      "id": "class-on-objects",
+      "category": "php-8-0",
+      "title": "$object::class",
+      "since": "8.0",
+      "summary": "Get the class name from an object, the same as `get_class($object)`.",
+      "code": "$date = new DateTimeImmutable();\necho $date::class;",
+      "output": "DateTimeImmutable",
+      "notes": [
+        "On a non-object it throws a `TypeError`."
+      ],
+      "tags": [
+        "get_class",
+        "::class",
+        "class name"
+      ]
+    },
+    {
+      "id": "weakmap",
+      "category": "php-8-0",
+      "title": "WeakMap",
+      "since": "8.0",
+      "summary": "A map keyed by objects that does not keep them alive: entries disappear when the object is destroyed.",
+      "code": "$cache = new WeakMap();\n$user = new stdClass();\n\n$cache[$user] = 'expensive result';\necho count($cache), \"\\n\";\n\nunset($user);\necho count($cache);",
+      "output": "1\n0",
+      "notes": [
+        "Good for per-object caches without memory leaks in long-running workers.",
+        "Keys must be objects."
+      ],
+      "tags": [
+        "cache",
+        "memory",
+        "garbage collection"
+      ]
+    },
+    {
+      "id": "stringable",
+      "category": "php-8-0",
+      "title": "Stringable interface",
+      "since": "8.0",
+      "summary": "Every class with `__toString()` implements `Stringable` automatically, so you can type against it.",
+      "code": "class Money\n{\n    public function __construct(private int $cents) {}\n\n    public function __toString(): string\n    {\n        return number_format($this->cents / 100, 2);\n    }\n}\n\nfunction show(Stringable|string $value): string\n{\n    return \"[$value]\";\n}\n\necho show(new Money(12345)), \"\\n\";\nvar_dump(new Money(1) instanceof Stringable);",
+      "output": "[123.45]\nbool(true)",
+      "tags": [
+        "__toString",
+        "interfaces",
+        "types"
+      ]
+    },
+    {
+      "id": "string-number-comparison",
+      "category": "php-8-0",
+      "title": "Saner string to number comparison",
+      "since": "8.0",
+      "summary": "Comparing a number with a non-numeric string now compares as strings, so `0 == \"foo\"` is false.",
+      "code": "var_dump(0 == 'foo');    // true before PHP 8\nvar_dump('1' == '01');   // both numeric: compared as numbers\nvar_dump(100 == '1e2');\nvar_dump('abc' == 0);\nvar_dump(null == false);",
+      "output": "bool(false)\nbool(true)\nbool(true)\nbool(false)\nbool(true)",
+      "notes": [
+        "Numeric strings still compare numerically. Use `===` when you mean \"same type and value\"."
+      ],
+      "tags": [
+        "comparison",
+        "==",
+        "juggling",
+        "loose"
+      ]
+    },
+    {
+      "id": "saner-numeric-strings",
+      "category": "php-8-0",
+      "title": "Saner numeric strings",
+      "since": "8.0",
+      "summary": "Trailing whitespace is now numeric, and arithmetic on non-numeric strings throws `TypeError`.",
+      "code": "var_dump(is_numeric('42 '));   // false before PHP 8\nvar_dump(is_numeric(' 42'));\nvar_dump('42 ' + 1);\n\ntry {\n    echo 'abc' * 2;\n} catch (TypeError $e) {\n    echo $e->getMessage();\n}",
+      "output": "bool(true)\nbool(true)\nint(43)\nUnsupported operand types: string * int",
+      "notes": [
+        "Leading-numeric strings like `\"5 apples\"` still work in arithmetic but raise a warning (\"A non-numeric value encountered\")."
+      ],
+      "tags": [
+        "numbers",
+        "is_numeric",
+        "TypeError"
+      ]
+    },
+    {
+      "id": "stable-sorting",
+      "category": "php-8-0",
+      "title": "Stable sorting",
+      "since": "8.0",
+      "summary": "All sort functions keep the original order of elements that compare equal.",
+      "code": "$people = [\n    ['name' => 'Sara', 'age' => 30],\n    ['name' => 'Ali', 'age' => 25],\n    ['name' => 'Omar', 'age' => 30],\n    ['name' => 'Hina', 'age' => 25],\n];\n\nusort($people, fn ($a, $b) => $a['age'] <=> $b['age']);\necho implode(', ', array_column($people, 'name'));",
+      "output": "Ali, Hina, Sara, Omar",
+      "notes": [
+        "Ali stays before Hina and Sara before Omar, because that was their original order."
+      ],
+      "tags": [
+        "sort",
+        "usort",
+        "arrays"
+      ]
+    },
+    {
+      "id": "value-errors-internal",
+      "category": "php-8-0",
+      "title": "Internal functions throw on invalid arguments",
+      "since": "8.0",
+      "summary": "Many built-in functions now throw `TypeError` or `ValueError` instead of warning and returning null.",
+      "code": "try {\n    str_repeat('x', -1);\n} catch (ValueError $e) {\n    echo get_class($e), ': ', $e->getMessage(), \"\\n\";\n}\n\ntry {\n    strlen([]);\n} catch (TypeError $e) {\n    echo get_class($e), ': ', $e->getMessage();\n}",
+      "output": "ValueError: str_repeat(): Argument #2 ($times) must be greater than or equal to 0\nTypeError: strlen(): Argument #1 ($string) must be of type string, array given",
+      "tags": [
+        "ValueError",
+        "TypeError",
+        "exceptions"
+      ]
+    },
+    {
+      "id": "jit",
+      "category": "php-8-0",
+      "title": "JIT compiler",
+      "since": "8.0",
+      "summary": "OPcache can compile hot code to machine code. Big wins for CPU-heavy work, small ones for typical web requests.",
+      "lang": "ini",
+      "code": "; php.ini\nopcache.enable=1\nopcache.enable_cli=1\nopcache.jit=tracing\nopcache.jit_buffer_size=64M",
+      "notes": [
+        "In PHP 8.0 to 8.3 the JIT stays off until `opcache.jit_buffer_size` is above 0 (default 0). Since 8.4 the buffer defaults to 64M and `opcache.jit` defaults to `disable`, so set `opcache.jit` explicitly.",
+        "Check it with `opcache_get_status()['jit']` or `php -i | grep -i jit`."
+      ],
+      "tags": [
+        "opcache",
+        "performance",
+        "php.ini"
+      ]
+    }
+  ]
+}
