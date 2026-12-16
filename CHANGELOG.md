@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+### Added
+
+- 128 entries in nine sections: PHP 8.0, 8.1, 8.2, 8.3, 8.4, Strings, Arrays,
+  OOP, and Errors and exceptions.
+- Real output for every snippet that runs on PHP 8.3, checked by
+  `npm run verify`. PHP 8.4 entries are clearly marked and not run.
+- Instant search with accent-insensitive, punctuation-aware matching, category
+  filters with live counts, copy buttons, deep links (`#entry-id`) and
+  shareable search URLs (`?q=enum&cat=php-8-1`).
+- Keyboard shortcuts: `/` to search, `Esc` to clear, `Enter` to jump to the
+  first result.
+- Dark and light themes, responsive layout, print styles and an offline cache
+  for repeat visits.
+- `CHEATSHEET.md`, a plain Markdown version built from `data/php.json`.
+- `npm test` suites for the data shape, unique ids, search, highlighter,
+  Markdown sync and page SEO basics.
