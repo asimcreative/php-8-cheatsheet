@@ -39,7 +39,7 @@ test('entry ids are unique slugs and do not clash with category ids', () => {
 
 test('every entry has the required fields with the right types', () => {
   const categoryIds = new Set(data.categories.map((c) => c.id));
-  const allowed = new Set(['id', 'category', 'title', 'since', 'summary', 'lang', 'code', 'output', 'run', 'exitCode', 'notes', 'tags']);
+  const allowed = new Set(['id', 'category', 'title', 'since', 'summary', 'lang', 'code', 'output', 'run', 'notes', 'tags']);
   for (const e of data.entries) {
     for (const key of Object.keys(e)) assert.ok(allowed.has(key), `${e.id}: unknown key ${key}`);
     assert.ok(categoryIds.has(e.category), `${e.id}: unknown category ${e.category}`);
@@ -51,7 +51,6 @@ test('every entry has the required fields with the right types', () => {
     if (e.lang !== undefined) assert.ok(LANGS.includes(e.lang), `${e.id}: lang ${e.lang}`);
     if (e.output !== undefined) assert.equal(typeof e.output, 'string', `${e.id}.output`);
     if (e.run !== undefined) assert.equal(e.run, false, `${e.id}.run`);
-    if (e.exitCode !== undefined) assert.ok(Number.isInteger(e.exitCode), `${e.id}.exitCode`);
     for (const key of ['notes', 'tags']) {
       if (e[key] === undefined) continue;
       assert.ok(Array.isArray(e[key]) && e[key].length > 0, `${e.id}.${key}`);
