@@ -37,6 +37,16 @@
       "id": "arrays",
       "name": "Arrays",
       "description": "Mapping, filtering, sorting, destructuring and generators."
+    },
+    {
+      "id": "oop",
+      "name": "OOP",
+      "description": "Classes, interfaces, traits, static binding, magic methods and closures."
+    },
+    {
+      "id": "errors",
+      "name": "Errors and exceptions",
+      "description": "Exceptions, the Error hierarchy, strict types and error handlers."
     }
   ],
   "entries": [
@@ -1827,6 +1837,401 @@
         "memory",
         "iterator",
         "yield from"
+      ]
+    },
+    {
+      "id": "interfaces-abstract",
+      "category": "oop",
+      "title": "Interfaces vs abstract classes",
+      "summary": "An interface is a contract with no state; an abstract class can share code and properties.",
+      "code": "interface Shape\n{\n    public function area(): float;\n}\n\nabstract class Base implements Shape\n{\n    public function describe(): string\n    {\n        return static::class . ' with area ' . round($this->area(), 2);\n    }\n}\n\nfinal class Square extends Base\n{\n    public function __construct(private float $side) {}\n\n    public function area(): float\n    {\n        return $this->side ** 2;\n    }\n}\n\necho (new Square(3))->describe();",
+      "output": "Square with area 9",
+      "notes": [
+        "A class can implement many interfaces but extend only one class.",
+        "Abstract classes cannot be instantiated."
+      ],
+      "tags": [
+        "interface",
+        "abstract",
+        "inheritance",
+        "contract"
+      ]
+    },
+    {
+      "id": "traits",
+      "category": "oop",
+      "title": "Traits and conflict resolution",
+      "summary": "Reuse methods across unrelated classes. Resolve name clashes with `insteadof` and `as`.",
+      "code": "trait Hello\n{\n    public function greet(): string { return 'Hello'; }\n}\n\ntrait Salam\n{\n    public function greet(): string { return 'Salam'; }\n}\n\nclass Greeter\n{\n    use Hello, Salam {\n        Salam::greet insteadof Hello;\n        Hello::greet as protected english;\n    }\n\n    public function both(): string\n    {\n        return $this->greet() . ' / ' . $this->english();\n    }\n}\n\necho (new Greeter())->both();",
+      "output": "Salam / Hello",
+      "notes": [
+        "Traits can have abstract methods, static methods, properties and (since 8.2) constants."
+      ],
+      "tags": [
+        "trait",
+        "mixin",
+        "insteadof",
+        "reuse"
+      ]
+    },
+    {
+      "id": "late-static-binding",
+      "category": "oop",
+      "title": "self vs static (late static binding)",
+      "summary": "`self` means the class where the code is written; `static` means the class that was actually called.",
+      "code": "class Model\n{\n    public static function create(): static\n    {\n        return new static();\n    }\n\n    public static function selfName(): string { return self::class; }\n    public static function staticName(): string { return static::class; }\n}\n\nclass User extends Model {}\n\necho get_class(User::create()), \"\\n\";\necho User::selfName(), ' ', User::staticName();",
+      "output": "User\nModel User",
+      "tags": [
+        "static",
+        "self",
+        "inheritance",
+        "factory"
+      ]
+    },
+    {
+      "id": "magic-methods",
+      "category": "oop",
+      "title": "Magic methods: __get, __set, __isset, __call, __callStatic",
+      "summary": "Intercept access to missing properties and methods.",
+      "code": "class Config\n{\n    private array $items = ['debug' => true];\n\n    public function __get(string $key): mixed { return $this->items[$key] ?? null; }\n    public function __set(string $key, mixed $value): void { $this->items[$key] = $value; }\n    public function __isset(string $key): bool { return isset($this->items[$key]); }\n\n    public function __call(string $method, array $args): string\n    {\n        return \"$method(\" . implode(', ', $args) . ')';\n    }\n\n    public static function __callStatic(string $method, array $args): string\n    {\n        return \"static $method\";\n    }\n}\n\n$config = new Config();\n$config->env = 'local';\nvar_dump($config->debug, $config->env, isset($config->missing));\necho $config->anything(1, 2), \"\\n\", Config::build();",
+      "output": "bool(true)\nstring(5) \"local\"\nbool(false)\nanything(1, 2)\nstatic build",
+      "notes": [
+        "They only run for inaccessible members. Magic is slower and invisible to IDEs, so document it with `@property` and `@method` docblocks."
+      ],
+      "tags": [
+        "magic",
+        "__get",
+        "__set",
+        "__call",
+        "proxy"
+      ]
+    },
+    {
+      "id": "invoke",
+      "category": "oop",
+      "title": "__invoke(): callable objects",
+      "summary": "An object with `__invoke()` can be called like a function and passed wherever a callable is expected.",
+      "code": "final class Multiply\n{\n    public function __construct(private int $by) {}\n\n    public function __invoke(int $n): int\n    {\n        return $n * $this->by;\n    }\n}\n\n$triple = new Multiply(3);\necho $triple(5), ' ', implode(',', array_map($triple, [1, 2, 3])), \"\\n\";\nvar_dump(is_callable($triple));",
+      "output": "15 3,6,9\nbool(true)",
+      "tags": [
+        "__invoke",
+        "callable",
+        "single action"
+      ]
+    },
+    {
+      "id": "closures-scope",
+      "category": "oop",
+      "title": "Closures: use, by reference and arrow functions",
+      "summary": "`function () use ($x)` captures by value, `use (&$x)` by reference, `fn` captures automatically by value.",
+      "code": "$count = 0;\n$tax = 0.16;\n\n$increment = function () use (&$count) { $count++; };\n$increment();\n$increment();\n\n$withTax = fn (float $price) => $price * (1 + $tax);\n\necho $count, ' ', $withTax(100);",
+      "output": "2 116",
+      "notes": [
+        "Arrow functions (PHP 7.4) are a single expression and cannot modify outer variables."
+      ],
+      "tags": [
+        "closure",
+        "arrow function",
+        "fn",
+        "use",
+        "scope"
+      ]
+    },
+    {
+      "id": "closure-bind",
+      "category": "oop",
+      "title": "Closure::bind() and call()",
+      "summary": "Run a closure as if it were a method of another object, with access to its private members.",
+      "code": "class Wallet\n{\n    private int $balance = 500;\n}\n\n$peek = fn () => $this->balance;\necho Closure::bind($peek, new Wallet(), Wallet::class)(), \"\\n\";\n\necho (function () { return $this->balance * 2; })->call(new Wallet());",
+      "output": "500\n1000",
+      "notes": [
+        "Handy in tests and framework internals. In application code, prefer a public method."
+      ],
+      "tags": [
+        "closure",
+        "bind",
+        "private",
+        "call"
+      ]
+    },
+    {
+      "id": "anonymous-classes",
+      "category": "oop",
+      "title": "Anonymous classes",
+      "summary": "One-off objects that implement an interface, great for test doubles and small adapters.",
+      "code": "interface Clock\n{\n    public function now(): string;\n}\n\n$fixed = new class('2026-12-16') implements Clock {\n    public function __construct(private string $date) {}\n\n    public function now(): string\n    {\n        return $this->date;\n    }\n};\n\necho $fixed->now(), ' ', $fixed instanceof Clock ? 'is a Clock' : '';",
+      "output": "2026-12-16 is a Clock",
+      "tags": [
+        "anonymous class",
+        "test double",
+        "mock",
+        "interface"
+      ]
+    },
+    {
+      "id": "iterator-aggregate",
+      "category": "oop",
+      "title": "IteratorAggregate and Countable",
+      "summary": "Make your own collection usable in `foreach` and `count()` with a generator.",
+      "code": "final class TagList implements IteratorAggregate, Countable\n{\n    public function __construct(private array $tags) {}\n\n    public function getIterator(): Generator\n    {\n        yield from $this->tags;\n    }\n\n    public function count(): int\n    {\n        return count($this->tags);\n    }\n}\n\n$tags = new TagList(['php', 'mysql']);\nforeach ($tags as $tag) {\n    echo \"#$tag \";\n}\necho count($tags);",
+      "output": "#php #mysql 2",
+      "notes": [
+        "`getIterator()` must return a `Traversable`; a generator is the shortest way."
+      ],
+      "tags": [
+        "iterator",
+        "collection",
+        "foreach",
+        "count"
+      ]
+    },
+    {
+      "id": "array-access",
+      "category": "oop",
+      "title": "ArrayAccess",
+      "summary": "Let an object be read and written with `$obj['key']` syntax.",
+      "code": "final class Bag implements ArrayAccess\n{\n    private array $items = [];\n\n    public function offsetExists(mixed $offset): bool { return isset($this->items[$offset]); }\n    public function offsetGet(mixed $offset): mixed { return $this->items[$offset] ?? null; }\n    public function offsetSet(mixed $offset, mixed $value): void\n    {\n        if ($offset === null) {\n            $this->items[] = $value;\n        } else {\n            $this->items[$offset] = $value;\n        }\n    }\n    public function offsetUnset(mixed $offset): void { unset($this->items[$offset]); }\n}\n\n$bag = new Bag();\n$bag['color'] = 'green';\n$bag[] = 'appended';\nvar_dump($bag['color'], $bag[0], isset($bag['size']));",
+      "output": "string(5) \"green\"\nstring(8) \"appended\"\nbool(false)",
+      "notes": [
+        "`$bag[] = $x` calls `offsetSet()` with a null offset."
+      ],
+      "tags": [
+        "ArrayAccess",
+        "collection",
+        "offsetGet"
+      ]
+    },
+    {
+      "id": "named-constructors",
+      "category": "oop",
+      "title": "Named constructors",
+      "summary": "Static factory methods with descriptive names and a private constructor.",
+      "code": "final class Temperature\n{\n    private function __construct(public readonly float $celsius) {}\n\n    public static function fromCelsius(float $c): self\n    {\n        return new self($c);\n    }\n\n    public static function fromFahrenheit(float $f): self\n    {\n        return new self(($f - 32) * 5 / 9);\n    }\n}\n\necho Temperature::fromFahrenheit(212)->celsius, ' ', Temperature::fromCelsius(21.5)->celsius;",
+      "output": "100 21.5",
+      "tags": [
+        "factory",
+        "static",
+        "value object",
+        "constructor"
+      ]
+    },
+    {
+      "id": "instanceof-class-checks",
+      "category": "oop",
+      "title": "instanceof, class_exists() and method_exists()",
+      "summary": "Check types and capabilities at runtime.",
+      "code": "$date = new DateTimeImmutable();\n\nvar_dump($date instanceof DateTimeInterface);\nvar_dump(class_exists('DateTimeImmutable'), interface_exists('Countable'), enum_exists('Countable'));\nvar_dump(method_exists($date, 'format'), property_exists(Exception::class, 'message'));\necho implode(',', array_slice(class_implements($date), 0, 1));",
+      "output": "bool(true)\nbool(true)\nbool(true)\nbool(false)\nbool(true)\nbool(true)\nDateTimeInterface",
+      "tags": [
+        "instanceof",
+        "reflection",
+        "type check",
+        "class_exists"
+      ]
+    },
+    {
+      "id": "namespaces-use",
+      "category": "oop",
+      "title": "Namespaces and use imports",
+      "summary": "Group code into namespaces and import classes, functions and constants with `use`.",
+      "code": "namespace App\\Support;\n\nuse DateTimeImmutable as Date;\nuse function strtoupper as upper;\nuse const PHP_EOL as EOL;\n\nfinal class Clock\n{\n    public static function year(): string\n    {\n        return (new Date('2026-12-16'))->format('Y');\n    }\n}\n\necho Clock::class, EOL;\necho upper('php'), ' ', Clock::year();",
+      "output": "App\\Support\\Clock\nPHP 2026",
+      "notes": [
+        "Unqualified functions and constants fall back to the global namespace; unqualified classes do not, so write `\\Exception` or import it.",
+        "Composer PSR-4 autoloading maps namespaces to folders, e.g. `App\\` to `src/`."
+      ],
+      "tags": [
+        "namespace",
+        "use",
+        "import",
+        "psr-4",
+        "autoload"
+      ]
+    },
+    {
+      "id": "try-catch-finally",
+      "category": "errors",
+      "title": "try, catch, finally",
+      "summary": "`finally` always runs, whether the block succeeded, threw, or returned.",
+      "code": "function load(bool $fail): string\n{\n    try {\n        if ($fail) {\n            throw new RuntimeException('disk full');\n        }\n        return 'loaded';\n    } catch (RuntimeException $e) {\n        return 'failed: ' . $e->getMessage();\n    } finally {\n        echo '[cleanup] ';\n    }\n}\n\necho load(false), \"\\n\";\necho load(true);",
+      "output": "[cleanup] loaded\n[cleanup] failed: disk full",
+      "notes": [
+        "A `return` inside `finally` overrides the earlier return value or exception. Avoid it."
+      ],
+      "tags": [
+        "exceptions",
+        "finally",
+        "cleanup"
+      ]
+    },
+    {
+      "id": "multi-catch",
+      "category": "errors",
+      "title": "Catching several exception types",
+      "summary": "Handle different exceptions the same way with `|`, from most to least specific.",
+      "code": "function parse(string $json): array\n{\n    try {\n        return json_decode($json, true, flags: JSON_THROW_ON_ERROR);\n    } catch (JsonException | TypeError $e) {\n        return ['error' => get_class($e)];\n    } catch (Throwable $e) {\n        return ['error' => 'unexpected'];\n    }\n}\n\nprint_r(parse('{\"ok\": true}'));\nprint_r(parse('{broken'));",
+      "output": "Array\n(\n    [ok] => 1\n)\nArray\n(\n    [error] => JsonException\n)",
+      "notes": [
+        "PHP uses the first matching `catch`, so put the specific types first and `Throwable` last."
+      ],
+      "tags": [
+        "exceptions",
+        "catch",
+        "|",
+        "JsonException"
+      ]
+    },
+    {
+      "id": "custom-exceptions",
+      "category": "errors",
+      "title": "Custom exceptions with context",
+      "summary": "Extend a built-in exception and add a named constructor that builds the message.",
+      "code": "final class InsufficientFunds extends DomainException\n{\n    public static function forAmount(int $needed, int $available): self\n    {\n        return new self(\"Need $needed, only $available available\", 402);\n    }\n}\n\ntry {\n    throw InsufficientFunds::forAmount(500, 120);\n} catch (DomainException $e) {\n    echo get_class($e), ' (', $e->getCode(), '): ', $e->getMessage();\n}",
+      "output": "InsufficientFunds (402): Need 500, only 120 available",
+      "notes": [
+        "SPL offers `LogicException` (bugs: `InvalidArgumentException`, `DomainException`, ...) and `RuntimeException` (runtime conditions: `UnexpectedValueException`, ...)."
+      ],
+      "tags": [
+        "exceptions",
+        "DomainException",
+        "SPL"
+      ]
+    },
+    {
+      "id": "exception-chaining",
+      "category": "errors",
+      "title": "Exception chaining with $previous",
+      "summary": "Wrap a low-level exception in a domain one without losing the original cause.",
+      "code": "final class ReportFailed extends RuntimeException {}\n\ntry {\n    try {\n        throw new PDOException('SQLSTATE[HY000]: connection refused');\n    } catch (PDOException $e) {\n        throw new ReportFailed('Could not build report', previous: $e);\n    }\n} catch (ReportFailed $e) {\n    echo $e->getMessage(), \"\\n\";\n    echo 'Caused by: ', $e->getPrevious()->getMessage();\n}",
+      "output": "Could not build report\nCaused by: SQLSTATE[HY000]: connection refused",
+      "tags": [
+        "exceptions",
+        "previous",
+        "wrap",
+        "cause"
+      ]
+    },
+    {
+      "id": "throwable-hierarchy",
+      "category": "errors",
+      "title": "Throwable, Error and Exception",
+      "summary": "Engine problems throw `Error` subclasses, application problems throw `Exception`. Both implement `Throwable`.",
+      "lang": "text",
+      "code": "Throwable\n├── Error\n│   ├── ArithmeticError\n│   │   └── DivisionByZeroError\n│   ├── AssertionError\n│   ├── CompileError\n│   │   └── ParseError\n│   ├── TypeError\n│   │   └── ArgumentCountError\n│   ├── ValueError            (8.0)\n│   ├── UnhandledMatchError   (8.0)\n│   └── FiberError            (8.1)\n└── Exception\n    ├── ErrorException\n    ├── JsonException         (7.3)\n    ├── LogicException\n    │   ├── BadFunctionCallException\n    │   │   └── BadMethodCallException\n    │   ├── DomainException\n    │   ├── InvalidArgumentException\n    │   ├── LengthException\n    │   └── OutOfRangeException\n    └── RuntimeException\n        ├── OutOfBoundsException\n        ├── OverflowException\n        ├── PDOException\n        ├── RangeException\n        ├── UnderflowException\n        └── UnexpectedValueException",
+      "notes": [
+        "`catch (Exception $e)` does not catch `Error`. Use `catch (Throwable $e)` at the top level of workers and CLI scripts.",
+        "You cannot implement `Throwable` directly; extend `Exception` or `Error`."
+      ],
+      "tags": [
+        "exceptions",
+        "Error",
+        "Throwable",
+        "hierarchy",
+        "TypeError"
+      ]
+    },
+    {
+      "id": "unhandled-match-error",
+      "category": "errors",
+      "title": "UnhandledMatchError and DivisionByZeroError",
+      "summary": "Two `Error` types you will meet in PHP 8 code.",
+      "code": "try {\n    echo match ('cancelled') {\n        'paid' => 'ok',\n        'pending' => 'wait',\n    };\n} catch (\\UnhandledMatchError $e) {\n    echo $e->getMessage(), \"\\n\";\n}\n\ntry {\n    echo 10 % 0;\n} catch (DivisionByZeroError $e) {\n    echo $e->getMessage();\n}",
+      "output": "Unhandled match case 'cancelled'\nModulo by zero",
+      "notes": [
+        "`intdiv(1, 0)`, `1 % 0` and (since 8.0) `1 / 0` all throw `DivisionByZeroError`."
+      ],
+      "tags": [
+        "match",
+        "Error",
+        "division by zero"
+      ]
+    },
+    {
+      "id": "strict-types",
+      "category": "errors",
+      "title": "declare(strict_types=1)",
+      "summary": "Turn off scalar type juggling for calls made from this file: `\"5\"` is no longer accepted for `int`.",
+      "code": "declare(strict_types=1);\n\nfunction double(int $n): int\n{\n    return $n * 2;\n}\n\necho double(5), \"\\n\";\n\ntry {\n    echo double('5');\n} catch (TypeError $e) {\n    // The message ends with \", called in <file> on line <n>\"\n    echo strstr($e->getMessage(), ', called in', true);\n}",
+      "output": "10\ndouble(): Argument #1 ($n) must be of type int, string given",
+      "notes": [
+        "Must be the very first statement in the file. It applies per file, to calls made from that file.",
+        "An `int` is still accepted where `float` is expected."
+      ],
+      "tags": [
+        "strict_types",
+        "types",
+        "TypeError",
+        "declare"
+      ]
+    },
+    {
+      "id": "error-handler-to-exception",
+      "category": "errors",
+      "title": "Convert warnings to exceptions",
+      "summary": "Use `set_error_handler()` to turn warnings and notices into `ErrorException`s you can catch.",
+      "code": "set_error_handler(function (int $severity, string $message, string $file, int $line): bool {\n    if (!(error_reporting() & $severity)) {\n        return false; // respect @ and error_reporting\n    }\n    throw new ErrorException($message, 0, $severity, $file, $line);\n});\n\ntry {\n    $items = [];\n    echo $items['missing'];\n} catch (ErrorException $e) {\n    echo 'Caught: ', $e->getMessage();\n}",
+      "output": "Caught: Undefined array key \"missing\"",
+      "notes": [
+        "Frameworks like Laravel and Symfony install a handler like this for you."
+      ],
+      "tags": [
+        "set_error_handler",
+        "ErrorException",
+        "warnings",
+        "notices"
+      ]
+    },
+    {
+      "id": "exception-handler",
+      "category": "errors",
+      "title": "Global exception handler",
+      "summary": "`set_exception_handler()` catches anything nobody else caught, as a last resort.",
+      "code": "set_exception_handler(function (Throwable $e): void {\n    echo 'Something went wrong: ', $e->getMessage(), \"\\n\";\n});\n\nregister_shutdown_function(function (): void {\n    echo 'Shutting down';\n});\n\nthrow new LogicException('unhandled');",
+      "output": "Something went wrong: unhandled\nShutting down",
+      "notes": [
+        "The script stops after the handler runs, and the exit status is 0. Call `exit(1)` in the handler if a CLI script should report failure.",
+        " Shutdown functions still run, which is where fatal errors can be logged via `error_get_last()`."
+      ],
+      "tags": [
+        "set_exception_handler",
+        "shutdown",
+        "fatal error",
+        "logging"
+      ]
+    },
+    {
+      "id": "json-throw-on-error",
+      "category": "errors",
+      "title": "JSON_THROW_ON_ERROR",
+      "summary": "Make `json_decode()` and `json_encode()` throw `JsonException` instead of returning null or false silently.",
+      "code": "var_dump(json_decode('{bad json}'));\necho json_last_error_msg(), \"\\n\";\n\ntry {\n    json_decode('{bad json}', flags: JSON_THROW_ON_ERROR);\n} catch (JsonException $e) {\n    echo 'JsonException: ', $e->getMessage();\n}",
+      "output": "NULL\nSyntax error\nJsonException: Syntax error",
+      "notes": [
+        "Available since PHP 7.3. Without the flag, a valid `\"null\"` and broken input both decode to null."
+      ],
+      "tags": [
+        "json",
+        "JsonException",
+        "json_decode",
+        "errors"
+      ]
+    },
+    {
+      "id": "error-reporting-config",
+      "category": "errors",
+      "title": "Error display and logging settings",
+      "summary": "Show errors while developing, log them (never display them) in production.",
+      "lang": "ini",
+      "code": "; development\nerror_reporting = E_ALL\ndisplay_errors = On\n\n; production\nerror_reporting = E_ALL\ndisplay_errors = Off\nlog_errors = On\nerror_log = /var/log/php/error.log",
+      "notes": [
+        "At runtime: `ini_set('display_errors', '0')` and `error_reporting(E_ALL)`.",
+        "Displaying errors in production leaks paths and sometimes credentials."
+      ],
+      "tags": [
+        "php.ini",
+        "display_errors",
+        "logging",
+        "production"
       ]
     }
   ]
