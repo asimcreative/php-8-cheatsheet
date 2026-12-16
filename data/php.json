@@ -22,6 +22,11 @@
       "id": "php-8-3",
       "name": "PHP 8.3",
       "description": "Released November 2023: typed class constants, `#[\\Override]`, `json_validate()`."
+    },
+    {
+      "id": "php-8-4",
+      "name": "PHP 8.4",
+      "description": "Released November 2024: property hooks, asymmetric visibility, `array_find()`. Needs PHP 8.4, not run by the test suite."
     }
   ],
   "entries": [
@@ -976,6 +981,221 @@
         "arrays",
         "keys",
         "backward compatibility"
+      ]
+    },
+    {
+      "id": "property-hooks",
+      "category": "php-8-4",
+      "title": "Property hooks: get and set",
+      "since": "8.4",
+      "summary": "Attach `get` and `set` logic directly to a property. No more boilerplate getters and setters.",
+      "code": "class User\n{\n    public function __construct(\n        public string $first,\n        public string $last,\n    ) {}\n\n    // Virtual property: computed on every read, nothing is stored.\n    public string $fullName {\n        get => \"{$this->first} {$this->last}\";\n    }\n\n    // Backed property: the set hook normalises the value before it is stored.\n    public string $email {\n        set => strtolower(trim($value));\n    }\n}\n\n$user = new User('Asim', 'Saleem');\n$user->email = '  Hello@AsimSaleem.DEV ';\n\necho $user->fullName; // Asim Saleem\necho $user->email;    // hello@asimsaleem.dev",
+      "notes": [
+        "Inside `set`, the incoming value is `$value` unless you name it: `set(string $value) { ... }`.",
+        "The short `set => expr;` form stores the result of `expr` in the property.",
+        "A property with only a `get` hook that never touches `$this->fullName` is virtual: writing to it throws an `Error`.",
+        "Hooks cannot be used on `readonly` properties."
+      ],
+      "tags": [
+        "property hooks",
+        "getters",
+        "setters",
+        "get",
+        "set",
+        "accessors"
+      ]
+    },
+    {
+      "id": "property-hooks-validation",
+      "category": "php-8-4",
+      "title": "Property hooks for validation",
+      "since": "8.4",
+      "summary": "Validate in a `set` block and assign to the backing value with `$this->property`.",
+      "code": "class Product\n{\n    public int $stock {\n        set {\n            if ($value < 0) {\n                throw new ValueError('Stock cannot be negative');\n            }\n            $this->stock = $value;\n        }\n    }\n\n    public function __construct(int $stock)\n    {\n        $this->stock = $stock; // runs the set hook too\n    }\n}\n\n$product = new Product(10);\n$product->stock = -1; // ValueError: Stock cannot be negative",
+      "notes": [
+        "Hooks run for every write, including writes from inside the class and from the constructor."
+      ],
+      "tags": [
+        "property hooks",
+        "validation",
+        "set"
+      ]
+    },
+    {
+      "id": "interface-properties",
+      "category": "php-8-4",
+      "title": "Properties in interfaces",
+      "since": "8.4",
+      "summary": "Interfaces (and abstract classes) can require a readable or writable property, thanks to hooks.",
+      "code": "interface HasArea\n{\n    public float $area { get; }\n}\n\nclass Circle implements HasArea\n{\n    public function __construct(public float $radius) {}\n\n    public float $area {\n        get => round(M_PI * $this->radius ** 2, 2);\n    }\n}\n\necho (new Circle(2))->area; // 12.57",
+      "notes": [
+        "`{ get; }` can be satisfied by a plain public property or by a `get` hook; `{ set; }` requires it to be writable."
+      ],
+      "tags": [
+        "interfaces",
+        "property hooks",
+        "abstract"
+      ]
+    },
+    {
+      "id": "asymmetric-visibility",
+      "category": "php-8-4",
+      "title": "Asymmetric visibility: public private(set)",
+      "since": "8.4",
+      "summary": "Readable from anywhere, writable only inside the class (or subclasses with `protected(set)`).",
+      "code": "class Order\n{\n    public private(set) string $status = 'pending';\n\n    public function __construct(\n        public protected(set) int $total,\n    ) {}\n\n    public function ship(): void\n    {\n        $this->status = 'shipped';\n    }\n}\n\n$order = new Order(1500);\n$order->ship();\necho $order->status; // shipped\n\n$order->status = 'refunded'; // Error: cannot modify private(set) property from global scope",
+      "notes": [
+        "The property must be typed. The set visibility must be the same as, or narrower than, the get visibility.",
+        "`private(set) string $status` on its own is shorthand for `public private(set)`.",
+        "Unlike `readonly`, the class can change the value as many times as it likes."
+      ],
+      "tags": [
+        "visibility",
+        "private(set)",
+        "protected(set)",
+        "immutable",
+        "encapsulation"
+      ]
+    },
+    {
+      "id": "new-without-parentheses",
+      "category": "php-8-4",
+      "title": "new without extra parentheses",
+      "since": "8.4",
+      "summary": "Chain a method, property or constant access straight onto `new Foo()`.",
+      "code": "class Greeter\n{\n    public function hello(): string\n    {\n        return 'Hello';\n    }\n}\n\n// PHP 8.3 and older: (new Greeter())->hello()\necho new Greeter()->hello(); // Hello",
+      "notes": [
+        "The constructor parentheses are required: `new Greeter->hello()` is still a syntax error."
+      ],
+      "tags": [
+        "new",
+        "syntax",
+        "chaining"
+      ]
+    },
+    {
+      "id": "array-find-any-all",
+      "category": "php-8-4",
+      "title": "array_find(), array_find_key(), array_any(), array_all()",
+      "since": "8.4",
+      "summary": "Find the first matching element or key, or test whether any or all elements pass a callback.",
+      "code": "$users = [\n    ['name' => 'Ali', 'active' => false],\n    ['name' => 'Sara', 'active' => true],\n    ['name' => 'Omar', 'active' => true],\n];\n\n$isActive = fn (array $user) => $user['active'];\n\necho array_find($users, $isActive)['name'];  // Sara\necho array_find_key($users, $isActive);       // 1\nvar_dump(array_any($users, fn ($u) => !$u['active'])); // bool(true)\nvar_dump(array_all($users, $isActive));       // bool(false)\nvar_dump(array_find($users, fn ($u) => $u['name'] === 'Zoe')); // NULL",
+      "notes": [
+        "The callback receives `($value, $key)`, so you can match on keys as well.",
+        "`array_find()` returns null when nothing matches. If null is a valid element, use `array_find_key()` to tell the cases apart.",
+        "They stop at the first decisive element, unlike `array_filter()` which walks the whole array."
+      ],
+      "tags": [
+        "arrays",
+        "search",
+        "callback",
+        "array_filter",
+        "first"
+      ]
+    },
+    {
+      "id": "deprecated-attribute",
+      "category": "php-8-4",
+      "title": "#[\\Deprecated]",
+      "since": "8.4",
+      "summary": "Mark your own functions, methods and class constants as deprecated. Calling them emits `E_USER_DEPRECATED`.",
+      "code": "class Mailer\n{\n    #[\\Deprecated(message: 'use send() instead', since: '2.0')]\n    public function sendNow(): void {}\n\n    public function send(): void {}\n}\n\n(new Mailer())->sendNow(); // Deprecated: ... is deprecated since 2.0, use send() instead",
+      "notes": [
+        "Reflection reports these as deprecated (`ReflectionFunctionAbstract::isDeprecated()`), the same as internal deprecations."
+      ],
+      "tags": [
+        "deprecation",
+        "attributes",
+        "E_USER_DEPRECATED"
+      ]
+    },
+    {
+      "id": "mb-trim-ucfirst",
+      "category": "php-8-4",
+      "title": "mb_trim(), mb_ucfirst(), mb_lcfirst()",
+      "since": "8.4",
+      "summary": "Multibyte-safe versions of `trim()`, `ucfirst()` and `lcfirst()`.",
+      "code": "echo mb_trim(\"\\u{00A0}Hello\\u{00A0}\"); // \"Hello\": trims Unicode spaces such as no-break space\necho mb_ucfirst('élan');                // Élan\necho mb_lcfirst('Ärger');               // ärger",
+      "notes": [
+        "Also `mb_ltrim()` and `mb_rtrim()`. Plain `trim()` does not remove U+00A0 by default."
+      ],
+      "tags": [
+        "strings",
+        "multibyte",
+        "unicode",
+        "trim",
+        "ucfirst"
+      ]
+    },
+    {
+      "id": "implicit-nullable-deprecated",
+      "category": "php-8-4",
+      "title": "Implicitly nullable parameters are deprecated",
+      "since": "8.4",
+      "summary": "A `null` default no longer makes the type nullable silently. Write `?Type` (or `Type|null`).",
+      "code": "// Deprecated in 8.4: the type is not nullable, but the default is null\nfunction findOld(string $id = null) {}\n\n// Explicit, and works since PHP 7.1\nfunction findNew(?string $id = null) {}",
+      "notes": [
+        "Run a static analyser or PHP-CS-Fixer (`nullable_type_declaration_for_default_null_value`) to fix these in bulk."
+      ],
+      "tags": [
+        "deprecation",
+        "nullable",
+        "types",
+        "?"
+      ]
+    },
+    {
+      "id": "lazy-objects",
+      "category": "php-8-4",
+      "title": "Lazy objects",
+      "since": "8.4",
+      "summary": "Create an object whose initialization is deferred until it is first used. Aimed at DI containers and ORMs.",
+      "code": "class Report\n{\n    public function __construct(public array $rows)\n    {\n        echo \"Loading rows\\n\";\n    }\n}\n\n$reflector = new ReflectionClass(Report::class);\n$report = $reflector->newLazyGhost(function (Report $object) {\n    $object->__construct(['a', 'b']);\n});\n\necho \"Created\\n\";          // the constructor has not run yet\necho count($report->rows); // prints \"Loading rows\", then 2",
+      "notes": [
+        "`newLazyGhost()` initializes the object in place; `newLazyProxy()` returns a proxy that forwards to a real instance created by your factory."
+      ],
+      "tags": [
+        "reflection",
+        "lazy loading",
+        "performance",
+        "ghost",
+        "proxy"
+      ]
+    },
+    {
+      "id": "bcmath-number",
+      "category": "php-8-4",
+      "title": "BcMath\\Number",
+      "since": "8.4",
+      "summary": "An arbitrary-precision number object with operator overloading, for money and other exact decimals.",
+      "code": "$a = new BcMath\\Number('0.1');\n$b = new BcMath\\Number('0.2');\n\necho $a + $b;                // 0.3\nvar_dump(0.1 + 0.2 == 0.3);  // bool(false) with floats",
+      "notes": [
+        "Requires the bcmath extension. Number objects are immutable; arithmetic returns a new object."
+      ],
+      "tags": [
+        "bcmath",
+        "decimal",
+        "money",
+        "precision",
+        "float"
+      ]
+    },
+    {
+      "id": "html5-dom",
+      "category": "php-8-4",
+      "title": "Dom\\HTMLDocument (HTML5 parser)",
+      "since": "8.4",
+      "summary": "Parse real-world HTML5 correctly and query it with CSS selectors.",
+      "code": "$doc = Dom\\HTMLDocument::createFromString(\n    '<main><h1 class=\"title\">Hello</h1></main>',\n    LIBXML_NOERROR,\n);\n\necho $doc->querySelector('h1.title')->textContent; // Hello",
+      "notes": [
+        "The old `DOMDocument::loadHTML()` uses an HTML 4 parser and mangles many modern documents."
+      ],
+      "tags": [
+        "dom",
+        "html",
+        "parser",
+        "scraping",
+        "querySelector"
       ]
     }
   ]
