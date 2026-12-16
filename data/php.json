@@ -17,6 +17,11 @@
       "id": "php-8-2",
       "name": "PHP 8.2",
       "description": "Released December 2022: readonly classes, DNF types, the Random extension."
+    },
+    {
+      "id": "php-8-3",
+      "name": "PHP 8.3",
+      "description": "Released November 2023: typed class constants, `#[\\Override]`, `json_validate()`."
     }
   ],
   "entries": [
@@ -790,6 +795,187 @@
         "memory_limit",
         "upload_max_filesize",
         "bytes"
+      ]
+    },
+    {
+      "id": "typed-class-constants",
+      "category": "php-8-3",
+      "title": "Typed class constants",
+      "since": "8.3",
+      "summary": "Declare a type on class, interface, trait and enum constants. Overrides must keep a compatible type.",
+      "code": "interface HasTable\n{\n    const string TABLE = 'items';\n}\n\nclass Order implements HasTable\n{\n    const string TABLE = 'orders';\n    const int PER_PAGE = 25;\n}\n\necho Order::TABLE, ' ', Order::PER_PAGE;",
+      "output": "orders 25",
+      "notes": [
+        "A value that does not match the type is a fatal error, e.g. `const int LIMIT = 'ten';`."
+      ],
+      "tags": [
+        "const",
+        "types"
+      ]
+    },
+    {
+      "id": "dynamic-class-constant-fetch",
+      "category": "php-8-3",
+      "title": "Dynamic class constant fetch",
+      "since": "8.3",
+      "summary": "Read a class constant or enum case whose name is in a variable: `Foo::{$name}`.",
+      "code": "class Plan\n{\n    const FREE = 0;\n    const PRO = 49;\n}\n\nenum Tier\n{\n    case Gold;\n}\n\n$name = 'PRO';\necho Plan::{$name}, \"\\n\";\nvar_dump(Tier::{'Gold'});",
+      "output": "49\nenum(Tier::Gold)",
+      "notes": [
+        "Replaces `constant(Plan::class . '::' . $name)`."
+      ],
+      "tags": [
+        "const",
+        "enum",
+        "constant()"
+      ]
+    },
+    {
+      "id": "override-attribute",
+      "category": "php-8-3",
+      "title": "#[\\Override]",
+      "since": "8.3",
+      "summary": "Declare that a method overrides a parent or interface method. PHP fails at compile time if it does not.",
+      "code": "class Repository\n{\n    public function find(int $id): ?array\n    {\n        return null;\n    }\n}\n\nclass UserRepository extends Repository\n{\n    #[\\Override]\n    public function find(int $id): ?array\n    {\n        return ['id' => $id];\n    }\n}\n\nprint_r((new UserRepository())->find(5));",
+      "output": "Array\n(\n    [id] => 5\n)",
+      "notes": [
+        "If the parent method is renamed or removed you get: \"Fatal error: UserRepository::find() has #[\\Override] attribute, but no matching parent method exists\".",
+        "Protects against silent typos such as overriding `setUp()` as `setup()` in a test case."
+      ],
+      "tags": [
+        "attributes",
+        "inheritance",
+        "override"
+      ]
+    },
+    {
+      "id": "json-validate",
+      "category": "php-8-3",
+      "title": "json_validate()",
+      "since": "8.3",
+      "summary": "Check that a string is valid JSON without building the decoded array or object.",
+      "code": "var_dump(json_validate('{\"name\": \"Asim\", \"tags\": [\"php\"]}'));\nvar_dump(json_validate('{name: \"Asim\"}'));\necho json_last_error_msg();",
+      "output": "bool(true)\nbool(false)\nSyntax error",
+      "notes": [
+        "Uses less memory than `json_decode()` for large payloads. Decode only when you need the data."
+      ],
+      "tags": [
+        "json",
+        "validation",
+        "json_decode"
+      ]
+    },
+    {
+      "id": "readonly-clone",
+      "category": "php-8-3",
+      "title": "Reinitialize readonly properties in __clone()",
+      "since": "8.3",
+      "summary": "Readonly properties may be modified once inside `__clone()`, which makes deep copies possible.",
+      "code": "final class Invoice\n{\n    public function __construct(\n        public readonly string $number,\n        public readonly DateTime $issuedAt,\n    ) {}\n\n    public function __clone()\n    {\n        $this->issuedAt = clone $this->issuedAt;\n    }\n}\n\n$original = new Invoice('INV-1', new DateTime('2026-01-01'));\n$copy = clone $original;\n$copy->issuedAt->modify('+1 day');\n\necho $original->issuedAt->format('Y-m-d'), ' ', $copy->issuedAt->format('Y-m-d');",
+      "output": "2026-01-01 2026-01-02",
+      "notes": [
+        "Without the deep clone both objects would share the same mutable `DateTime` instance."
+      ],
+      "tags": [
+        "readonly",
+        "clone",
+        "immutable"
+      ]
+    },
+    {
+      "id": "anonymous-readonly-classes",
+      "category": "php-8-3",
+      "title": "Anonymous readonly classes",
+      "since": "8.3",
+      "summary": "Anonymous classes can be marked `readonly` too.",
+      "code": "$point = new readonly class(3, 4) {\n    public function __construct(public int $x, public int $y) {}\n};\n\necho $point->x + $point->y;",
+      "output": "7",
+      "tags": [
+        "readonly",
+        "anonymous class"
+      ]
+    },
+    {
+      "id": "str-increment-decrement",
+      "category": "php-8-3",
+      "title": "str_increment() and str_decrement()",
+      "since": "8.3",
+      "summary": "Explicit functions for the Perl-style alphanumeric increment that `$str++` does.",
+      "code": "echo str_increment('a9'), ' ', str_increment('Az'), ' ', str_increment('zz'), \"\\n\";\necho str_decrement('b0'), ' ', str_decrement('Ba');",
+      "output": "b0 Ba aaa\na9 Az",
+      "notes": [
+        "Both throw `ValueError` on an empty or non-alphanumeric string. `str_decrement('a')` also throws, because there is nothing before it."
+      ],
+      "tags": [
+        "strings",
+        "++",
+        "increment"
+      ]
+    },
+    {
+      "id": "mb-str-pad",
+      "category": "php-8-3",
+      "title": "mb_str_pad()",
+      "since": "8.3",
+      "summary": "Pad by characters instead of bytes, so accented and non-Latin text lines up.",
+      "code": "echo mb_str_pad('Café', 8, '*', STR_PAD_BOTH), \"|\\n\";\necho str_pad('Café', 8, '*', STR_PAD_BOTH), \"|\";",
+      "output": "**Café**|\n*Café**|",
+      "notes": [
+        "`str_pad()` counts \"é\" as two bytes, so it adds one character less padding."
+      ],
+      "tags": [
+        "strings",
+        "multibyte",
+        "unicode",
+        "str_pad"
+      ]
+    },
+    {
+      "id": "randomizer-additions",
+      "category": "php-8-3",
+      "title": "Randomizer::getBytesFromString() and getFloat()",
+      "since": "8.3",
+      "summary": "Random strings from your own alphabet, and random floats in a range.",
+      "code": "$rng = new Random\\Randomizer();\n\n$code = $rng->getBytesFromString('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 8);\necho strlen($code), \"\\n\";\n\n$float = $rng->getFloat(0, 1);\nvar_dump($float >= 0 && $float < 1);",
+      "output": "8\nbool(true)",
+      "notes": [
+        "`getBytesFromString()` works on bytes, so keep the alphabet ASCII.",
+        "`getFloat()` excludes the upper bound by default; pass a `Random\\IntervalBoundary` case to change that."
+      ],
+      "tags": [
+        "random",
+        "tokens",
+        "coupon codes"
+      ]
+    },
+    {
+      "id": "static-variable-initializers",
+      "category": "php-8-3",
+      "title": "Any expression in static variable initializers",
+      "since": "8.3",
+      "summary": "Static variables can be initialized with function calls and other non-constant expressions.",
+      "code": "function counter(): int\n{\n    static $count = strlen('abc');\n    return ++$count;\n}\n\necho counter(), ' ', counter();",
+      "output": "4 5",
+      "notes": [
+        "The initializer runs once, on the first call."
+      ],
+      "tags": [
+        "static",
+        "functions"
+      ]
+    },
+    {
+      "id": "negative-array-index",
+      "category": "php-8-3",
+      "title": "Next key after a negative index",
+      "since": "8.3",
+      "summary": "Appending after a negative key now continues from it (`-5` then `-4`) instead of jumping to `0`.",
+      "code": "$list = [];\n$list[-5] = 'a';\n$list[] = 'b';\n\nprint_r($list);",
+      "output": "Array\n(\n    [-5] => a\n    [-4] => b\n)",
+      "tags": [
+        "arrays",
+        "keys",
+        "backward compatibility"
       ]
     }
   ]
