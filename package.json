@@ -1,0 +1,33 @@
+{
+  "name": "php-8-cheatsheet",
+  "version": "1.0.0",
+  "description": "Searchable PHP 8.0 to 8.4 cheat sheet: every new feature with a tiny verified example, plus strings, arrays, OOP and error handling.",
+  "type": "module",
+  "private": true,
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://asimcreative.github.io/php-8-cheatsheet/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asimcreative/php-8-cheatsheet.git"
+  },
+  "keywords": [
+    "php",
+    "php8",
+    "php-8-4",
+    "cheatsheet",
+    "enums",
+    "property-hooks",
+    "match-expression",
+    "reference"
+  ],
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "build": "node scripts/build-markdown.js",
+    "verify": "node scripts/verify-php.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
