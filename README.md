@@ -1,5 +1,7 @@
 # PHP 8 Cheat Sheet
 
+[![CI](https://github.com/asimcreative/php-8-cheatsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/php-8-cheatsheet/actions/workflows/ci.yml)
+
 Every PHP 8.0, 8.1, 8.2, 8.3 and 8.4 feature with a tiny example and its real output, plus the string, array, OOP and error-handling functions you look up every week. Instant search, works offline, no tracking.
 
 **Live demo: https://asimcreative.github.io/php-8-cheatsheet/**
