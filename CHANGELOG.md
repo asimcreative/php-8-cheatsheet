@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-17
+
+### Fixed
+
+- `npm run verify` now sets `zend.exception_string_param_max_len=15`, so the
+  result no longer depends on php.ini. With the production php.ini the
+  `UnhandledMatchError` message read `Unhandled match case '...'` instead of
+  the value shown on the card.
+- The PHP 8.4 entries now run cleanly on PHP 8.4: the property hook validation
+  and asymmetric visibility examples catch the error they demonstrate and
+  print its message, and the `#[\Deprecated]` and implicit nullable entries,
+  which exist to show a deprecation notice, are lint-only. The `#[\Deprecated]`
+  comment now quotes the real message.
+
+### Added
+
+- GitHub Actions CI: `npm test` on Node 22 and 24, and `npm run verify` on
+  PHP 8.3 and 8.4.
+
 ## 1.0.0 - 2026-12-16
 
 ### Added

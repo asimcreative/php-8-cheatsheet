@@ -1,6 +1,6 @@
 {
   "name": "php-8-cheatsheet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Searchable PHP 8.0 to 8.4 cheat sheet: every new feature with a tiny verified example, plus strings, arrays, OOP and error handling.",
   "type": "module",
   "private": true,

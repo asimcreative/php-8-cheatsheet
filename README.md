@@ -1,5 +1,7 @@
 # PHP 8 Cheat Sheet
 
+[![CI](https://github.com/asimcreative/php-8-cheatsheet/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/php-8-cheatsheet/actions/workflows/ci.yml)
+
 Every PHP 8.0, 8.1, 8.2, 8.3 and 8.4 feature with a tiny example and its real output, plus the string, array, OOP and error-handling functions you look up every week. Instant search, works offline, no tracking.
 
 **Live demo: https://asimcreative.github.io/php-8-cheatsheet/**
@@ -8,8 +10,8 @@ Prefer plain text? The whole sheet is also in [CHEATSHEET.md](CHEATSHEET.md).
 
 ## Why this one
 
-- **Verified examples.** Every snippet that runs on PHP 8.3 is linted and executed by `npm run verify`, and the output block on each card is the real output, not a guess.
-- **Honest about 8.4.** Property hooks, asymmetric visibility, `array_find()` and the rest of PHP 8.4 are marked **PHP 8.4+** and are not run by the suite. Their expected results are shown as comments.
+- **Verified examples.** Every snippet is linted and executed by `npm run verify`, and the output block on each card is the real output, not a guess. CI runs the verifier on PHP 8.3 and 8.4.
+- **Honest about 8.4.** Property hooks, asymmetric visibility, `array_find()` and the rest of PHP 8.4 are marked **PHP 8.4+**. The verifier skips them on PHP 8.3; on PHP 8.4 (in CI) it lints and runs them, except the two cards that exist to show a deprecation notice, which are only linted. Their results are shown as comments rather than output blocks.
 - **Fast to use.** Press <kbd>/</kbd> and type: `enum`, `?->`, `readonly`, `hooks`, `array_find`. Filter by version or topic, copy any snippet in one click, and link straight to a card (`#match-expression`).
 - **No build step, no dependencies.** Plain HTML, CSS and ES modules. Nothing loads from a CDN.
 

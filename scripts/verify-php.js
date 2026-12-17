@@ -81,6 +81,9 @@ function main() {
       '-d', 'html_errors=0',
       '-d', 'error_reporting=-1',
       '-d', 'zend.exception_ignore_args=0',
+      // php.ini-production sets this to 0, which turns every string in an
+      // exception message (e.g. UnhandledMatchError) into '...'.
+      '-d', 'zend.exception_string_param_max_len=15',
       file,
     ]);
     const stderr = cleanOutput(result.stderr ?? '');

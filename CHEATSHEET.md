@@ -1818,7 +1818,12 @@ class Product
 }
 
 $product = new Product(10);
-$product->stock = -1; // ValueError: Stock cannot be negative
+
+try {
+    $product->stock = -1;
+} catch (ValueError $e) {
+    echo $e->getMessage(); // Stock cannot be negative
+}
 ```
 
 - Hooks run for every write, including writes from inside the class and from the constructor.
@@ -1876,9 +1881,13 @@ class Order
 
 $order = new Order(1500);
 $order->ship();
-echo $order->status; // shipped
+echo $order->status, "\n"; // shipped
 
-$order->status = 'refunded'; // Error: cannot modify private(set) property from global scope
+try {
+    $order->status = 'refunded';
+} catch (Error $e) {
+    echo $e->getMessage(); // Cannot modify private(set) property Order::$status from global scope
+}
 ```
 
 - The property must be typed. The set visibility must be the same as, or narrower than, the get visibility.
@@ -1953,7 +1962,7 @@ class Mailer
     public function send(): void {}
 }
 
-(new Mailer())->sendNow(); // Deprecated: ... is deprecated since 2.0, use send() instead
+(new Mailer())->sendNow(); // Deprecated: Method Mailer::sendNow() is deprecated since 2.0, use send() instead
 ```
 
 - Reflection reports these as deprecated (`ReflectionFunctionAbstract::isDeprecated()`), the same as internal deprecations.
