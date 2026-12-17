@@ -13,7 +13,9 @@
   <meta property="og:title" content="PHP 8 Cheat Sheet: PHP 8.0 to 8.4 features with examples">
   <meta property="og:description" content="Every PHP 8.x feature with a tiny tested example, plus strings, arrays, OOP and error handling. Instant search, works offline.">
   <meta property="og:url" content="https://asimcreative.github.io/php-8-cheatsheet/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://asimcreative.github.io/php-8-cheatsheet/docs/screenshot.png">
+  <meta property="og:image:alt" content="PHP 8 Cheat Sheet: search box, version and topic filters and feature cards with tested output">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PHP 8 Cheat Sheet">
   <meta name="twitter:description" content="PHP 8.0 to 8.4 features with tiny tested examples. Instant search, works offline.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -26,7 +28,63 @@
     "url": "https://asimcreative.github.io/php-8-cheatsheet/",
     "inLanguage": "en",
     "license": "https://creativecommons.org/licenses/by/4.0/",
-    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+    "isAccessibleForFree": true,
+    "image": "https://asimcreative.github.io/php-8-cheatsheet/docs/screenshot.png",
+    "about": ["PHP 8", "PHP 8.4", "Object-oriented programming"],
+    "author": {
+      "@type": "Person",
+      "name": "Muhammad Asim Saleem",
+      "url": "https://www.asimsaleem.dev",
+      "sameAs": ["https://github.com/asimcreative", "https://www.linkedin.com/in/asimcreative"]
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the difference between match and switch in PHP 8?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "match returns a value, compares with === and never falls through. A value with no matching arm and no default throws UnhandledMatchError instead of silently doing nothing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are property hooks in PHP 8.4?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Property hooks attach get and set logic directly to a property, so you no longer need boilerplate getter and setter methods. They cannot be used on readonly properties."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which PHP versions does the cheat sheet cover?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "PHP 8.0, 8.1, 8.2, 8.3 and 8.4, plus everyday strings, arrays, OOP and error handling: 128 cards in 9 sections. PHP 8.4 features are marked PHP 8.4+."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are the examples tested?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. A verifier lints and runs the snippets, and the output block on each card is the real output. CI runs it on PHP 8.3 and 8.4; two PHP 8.4 cards that exist to show a deprecation notice are only linted."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it free, and does it work offline?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The code is MIT licensed and the content is CC BY 4.0. After the first visit a service worker keeps a copy, so the page also works offline."
+        }
+      }
+    ]
   }
   </script>
   <script>
@@ -87,6 +145,36 @@
           <a href="https://github.com/asimcreative/php-8-cheatsheet/blob/main/CHEATSHEET.md">plain Markdown</a>.</p>
       </noscript>
     </div>
+
+    <section class="wrap about" aria-labelledby="about-title">
+      <div class="about-intro">
+        <h2 id="about-title">About this cheat sheet</h2>
+        <p>PHP 8 Cheat Sheet is a free, open-source reference for PHP developers that shows every PHP 8.0, 8.1, 8.2, 8.3 and 8.4 feature with a tiny example and its real output, plus the string, array, OOP and error-handling functions you look up every week. It is built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>, and the whole sheet is also available as <a href="https://github.com/asimcreative/php-8-cheatsheet/blob/main/CHEATSHEET.md">plain Markdown</a>.</p>
+      </div>
+      <h2 class="faq-title">Frequently asked questions</h2>
+      <div class="faq">
+        <div class="faq-item">
+          <h3>What is the difference between match and switch in PHP 8?</h3>
+          <p>match returns a value, compares with === and never falls through. A value with no matching arm and no default throws UnhandledMatchError instead of silently doing nothing.</p>
+        </div>
+        <div class="faq-item">
+          <h3>What are property hooks in PHP 8.4?</h3>
+          <p>Property hooks attach get and set logic directly to a property, so you no longer need boilerplate getter and setter methods. They cannot be used on readonly properties.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which PHP versions does the cheat sheet cover?</h3>
+          <p>PHP 8.0, 8.1, 8.2, 8.3 and 8.4, plus everyday strings, arrays, OOP and error handling: 128 cards in 9 sections. PHP 8.4 features are marked PHP 8.4+.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Are the examples tested?</h3>
+          <p>Yes. A verifier lints and runs the snippets, and the output block on each card is the real output. CI runs it on PHP 8.3 and 8.4; two PHP 8.4 cards that exist to show a deprecation notice are only linted.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is it free, and does it work offline?</h3>
+          <p>Yes. The code is MIT licensed and the content is CC BY 4.0. After the first visit a service worker keeps a copy, so the page also works offline.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
