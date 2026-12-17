@@ -1031,7 +1031,7 @@
       "title": "Property hooks for validation",
       "since": "8.4",
       "summary": "Validate in a `set` block and assign to the backing value with `$this->property`.",
-      "code": "class Product\n{\n    public int $stock {\n        set {\n            if ($value < 0) {\n                throw new ValueError('Stock cannot be negative');\n            }\n            $this->stock = $value;\n        }\n    }\n\n    public function __construct(int $stock)\n    {\n        $this->stock = $stock; // runs the set hook too\n    }\n}\n\n$product = new Product(10);\n$product->stock = -1; // ValueError: Stock cannot be negative",
+      "code": "class Product\n{\n    public int $stock {\n        set {\n            if ($value < 0) {\n                throw new ValueError('Stock cannot be negative');\n            }\n            $this->stock = $value;\n        }\n    }\n\n    public function __construct(int $stock)\n    {\n        $this->stock = $stock; // runs the set hook too\n    }\n}\n\n$product = new Product(10);\n\ntry {\n    $product->stock = -1;\n} catch (ValueError $e) {\n    echo $e->getMessage(); // Stock cannot be negative\n}",
       "notes": [
         "Hooks run for every write, including writes from inside the class and from the constructor."
       ],
@@ -1063,7 +1063,7 @@
       "title": "Asymmetric visibility: public private(set)",
       "since": "8.4",
       "summary": "Readable from anywhere, writable only inside the class (or subclasses with `protected(set)`).",
-      "code": "class Order\n{\n    public private(set) string $status = 'pending';\n\n    public function __construct(\n        public protected(set) int $total,\n    ) {}\n\n    public function ship(): void\n    {\n        $this->status = 'shipped';\n    }\n}\n\n$order = new Order(1500);\n$order->ship();\necho $order->status; // shipped\n\n$order->status = 'refunded'; // Error: cannot modify private(set) property from global scope",
+      "code": "class Order\n{\n    public private(set) string $status = 'pending';\n\n    public function __construct(\n        public protected(set) int $total,\n    ) {}\n\n    public function ship(): void\n    {\n        $this->status = 'shipped';\n    }\n}\n\n$order = new Order(1500);\n$order->ship();\necho $order->status, \"\\n\"; // shipped\n\ntry {\n    $order->status = 'refunded';\n} catch (Error $e) {\n    echo $e->getMessage(); // Cannot modify private(set) property Order::$status from global scope\n}",
       "notes": [
         "The property must be typed. The set visibility must be the same as, or narrower than, the get visibility.",
         "`private(set) string $status` on its own is shorthand for `public private(set)`.",
@@ -1119,7 +1119,8 @@
       "title": "#[\\Deprecated]",
       "since": "8.4",
       "summary": "Mark your own functions, methods and class constants as deprecated. Calling them emits `E_USER_DEPRECATED`.",
-      "code": "class Mailer\n{\n    #[\\Deprecated(message: 'use send() instead', since: '2.0')]\n    public function sendNow(): void {}\n\n    public function send(): void {}\n}\n\n(new Mailer())->sendNow(); // Deprecated: ... is deprecated since 2.0, use send() instead",
+      "code": "class Mailer\n{\n    #[\\Deprecated(message: 'use send() instead', since: '2.0')]\n    public function sendNow(): void {}\n\n    public function send(): void {}\n}\n\n(new Mailer())->sendNow(); // Deprecated: Method Mailer::sendNow() is deprecated since 2.0, use send() instead",
+      "run": false,
       "notes": [
         "Reflection reports these as deprecated (`ReflectionFunctionAbstract::isDeprecated()`), the same as internal deprecations."
       ],
@@ -1154,6 +1155,7 @@
       "since": "8.4",
       "summary": "A `null` default no longer makes the type nullable silently. Write `?Type` (or `Type|null`).",
       "code": "// Deprecated in 8.4: the type is not nullable, but the default is null\nfunction findOld(string $id = null) {}\n\n// Explicit, and works since PHP 7.1\nfunction findNew(?string $id = null) {}",
+      "run": false,
       "notes": [
         "Run a static analyser or PHP-CS-Fixer (`nullable_type_declaration_for_default_null_value`) to fix these in bulk."
       ],
