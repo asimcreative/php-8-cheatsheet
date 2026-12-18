@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Search highlighting: matches in accented text are now marked. Search already ignored accents (`elan` finds `mb_ucfirst('élan')`), but the yellow highlight compared the raw text and skipped those matches, and a single character such as `İ` turned off highlighting for the whole line.
+
 ## 1.0.1 - 2026-12-17
 
 ### Fixed
