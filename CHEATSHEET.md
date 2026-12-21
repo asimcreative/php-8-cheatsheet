@@ -4,7 +4,7 @@ PHP 8.0 to 8.4 features with tiny examples, plus common string and array functio
 
 Searchable version with instant search, filters and copy buttons: **https://asimcreative.github.io/php-8-cheatsheet/**
 
-Examples are verified with PHP 8.3: every snippet is linted and run, and the output shown is the real output. Entries marked **PHP 8.4+** need PHP 8.4 or newer and are not run by the test suite.
+Examples are verified with PHP 8.3: every snippet is linted and run, and the output shown is the real output. Entries marked **PHP 8.4+** need PHP 8.4 or newer; CI lints and runs them on PHP 8.4. Entries marked "linted, not run" exist to show a deprecation notice.
 
 > This file is built from `data/php.json` by `npm run build`. Edit the JSON, not this file.
 
@@ -1756,7 +1756,7 @@ Released November 2024: property hooks, asymmetric visibility, `array_find()`. N
 
 ### Property hooks: get and set
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#property-hooks)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#property-hooks)</sub>
 
 Attach `get` and `set` logic directly to a property. No more boilerplate getters and setters.
 
@@ -1795,7 +1795,7 @@ echo $user->email;    // hello@asimsaleem.dev
 
 ### Property hooks for validation
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#property-hooks-validation)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#property-hooks-validation)</sub>
 
 Validate in a `set` block and assign to the backing value with `$this->property`.
 
@@ -1832,7 +1832,7 @@ try {
 
 ### Properties in interfaces
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#interface-properties)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#interface-properties)</sub>
 
 Interfaces (and abstract classes) can require a readable or writable property, thanks to hooks.
 
@@ -1860,7 +1860,7 @@ echo (new Circle(2))->area; // 12.57
 
 ### Asymmetric visibility: public private(set)
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#asymmetric-visibility)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#asymmetric-visibility)</sub>
 
 Readable from anywhere, writable only inside the class (or subclasses with `protected(set)`).
 
@@ -1898,7 +1898,7 @@ try {
 
 ### new without extra parentheses
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#new-without-parentheses)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#new-without-parentheses)</sub>
 
 Chain a method, property or constant access straight onto `new Foo()`.
 
@@ -1921,7 +1921,7 @@ echo new Greeter()->hello(); // Hello
 
 ### array\_find(), array\_find\_key(), array\_any(), array\_all()
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#array-find-any-all)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#array-find-any-all)</sub>
 
 Find the first matching element or key, or test whether any or all elements pass a callback.
 
@@ -1949,7 +1949,7 @@ var_dump(array_find($users, fn ($u) => $u['name'] === 'Zoe')); // NULL
 
 ### #\[\\Deprecated\]
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#deprecated-attribute)</sub>
+<sub>**PHP 8.4+** · linted, not run · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#deprecated-attribute)</sub>
 
 Mark your own functions, methods and class constants as deprecated. Calling them emits `E_USER_DEPRECATED`.
 
@@ -1971,7 +1971,7 @@ class Mailer
 
 ### mb\_trim(), mb\_ucfirst(), mb\_lcfirst()
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#mb-trim-ucfirst)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#mb-trim-ucfirst)</sub>
 
 Multibyte-safe versions of `trim()`, `ucfirst()` and `lcfirst()`.
 
@@ -1987,7 +1987,7 @@ echo mb_lcfirst('Ärger');               // ärger
 
 ### Implicitly nullable parameters are deprecated
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#implicit-nullable-deprecated)</sub>
+<sub>**PHP 8.4+** · linted, not run · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#implicit-nullable-deprecated)</sub>
 
 A `null` default no longer makes the type nullable silently. Write `?Type` (or `Type|null`).
 
@@ -2005,7 +2005,7 @@ function findNew(?string $id = null) {}
 
 ### Lazy objects
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#lazy-objects)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#lazy-objects)</sub>
 
 Create an object whose initialization is deferred until it is first used. Aimed at DI containers and ORMs.
 
@@ -2033,7 +2033,7 @@ echo count($report->rows); // prints "Loading rows", then 2
 
 ### BcMath\\Number
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#bcmath-number)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#bcmath-number)</sub>
 
 An arbitrary-precision number object with operator overloading, for money and other exact decimals.
 
@@ -2051,7 +2051,7 @@ var_dump(0.1 + 0.2 == 0.3);  // bool(false) with floats
 
 ### Dom\\HTMLDocument (HTML5 parser)
 
-<sub>**PHP 8.4+** (not run by the test suite) · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#html5-dom)</sub>
+<sub>**PHP 8.4+** · [permalink](https://asimcreative.github.io/php-8-cheatsheet/#html5-dom)</sub>
 
 Parse real-world HTML5 correctly and query it with CSS selectors.
 

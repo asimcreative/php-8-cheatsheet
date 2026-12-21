@@ -39,7 +39,8 @@ function fence(code, lang) {
 function renderEntry(entry) {
   const lines = [`<a id="${entry.id}"></a>`, '', `### ${mdInline(entry.title)}`, ''];
   const meta = [];
-  if (entry.since) meta.push(entry.since === '8.4' ? '**PHP 8.4+** (not run by the test suite)' : `PHP ${entry.since}+`);
+  if (entry.since) meta.push(entry.since === '8.4' ? '**PHP 8.4+**' : `PHP ${entry.since}+`);
+  if (entry.run === false) meta.push('linted, not run');
   meta.push(`[permalink](${SITE_URL}#${entry.id})`);
   lines.push(`<sub>${meta.join(' · ')}</sub>`, '');
   lines.push(mdInline(entry.summary), '');
@@ -61,7 +62,8 @@ export function renderMarkdown(data) {
   out.push(`Searchable version with instant search, filters and copy buttons: **${SITE_URL}**`, '');
   out.push(
     `Examples are verified with ${data.testedWith}: every snippet is linted and run, and the output shown is the real output. `
-      + 'Entries marked **PHP 8.4+** need PHP 8.4 or newer and are not run by the test suite.',
+      + 'Entries marked **PHP 8.4+** need PHP 8.4 or newer; CI lints and runs them on PHP 8.4. '
+      + 'Entries marked "linted, not run" exist to show a deprecation notice.',
     '',
   );
   out.push('> This file is built from `data/php.json` by `npm run build`. Edit the JSON, not this file.', '');
