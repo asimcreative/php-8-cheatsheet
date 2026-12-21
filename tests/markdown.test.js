@@ -18,6 +18,15 @@ test('every entry has an anchor and its code in the Markdown', () => {
   }
 });
 
+test('the Markdown says which snippets are only linted', () => {
+  const md = renderMarkdown(data);
+  const meta = (id) => md.split(`<a id="${id}"></a>`)[1].match(/<sub>(.*)<\/sub>/)[1];
+  for (const entry of data.entries) {
+    assert.equal(meta(entry.id).includes('linted, not run'), entry.run === false, entry.id);
+  }
+  assert.ok(meta('property-hooks').startsWith('**PHP 8.4+** · '));
+});
+
 test('githubSlug matches GitHub heading anchors', () => {
   assert.equal(githubSlug('PHP 8.0'), 'php-80');
   assert.equal(githubSlug('Errors and exceptions'), 'errors-and-exceptions');

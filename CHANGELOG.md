@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Search highlighting: matches in accented text are now marked. Search already ignored accents (`elan` finds `mb_ucfirst('élan')`), but the yellow highlight compared the raw text and skipped those matches, and a single character such as `İ` turned off highlighting for the whole line.
 - Search: a phrase whose closing quote is not typed yet (`"match expr`) now searches for the phrase instead of for the text with a quote in front, which found nothing until the second quote was typed. A lone `"` is ignored.
+- CHEATSHEET.md said that the PHP 8.4 entries are "not run by the test suite". CI has run them on PHP 8.4 since 1.0.1. The file now says so and marks only the entries that are really linted and not run.
 
 ## 1.0.1 - 2026-12-17
 
