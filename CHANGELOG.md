@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- The offline service worker deleted every cache on the origin when it activated, including the offline copies of other projects on the same `github.io` host. It now removes only old caches of this cheat sheet.
+
 ## 1.0.2 - 2026-12-21
 
 ### Fixed

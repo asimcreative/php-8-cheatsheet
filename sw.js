@@ -1,7 +1,8 @@
 // Offline support for repeat visits. Network first, so updates show up
 // immediately when online; the cached copy is used when offline.
 
-const CACHE = 'php8-cheatsheet-v1';
+const PREFIX = 'php8-cheatsheet-';
+const CACHE = `${PREFIX}v1`;
 const ASSETS = [
   './',
   'index.html',
@@ -20,8 +21,12 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  // Cache storage is shared by every page on the same origin, such as other
+  // projects on the same github.io host, so only old caches of this site go.
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE).map((key) => caches.delete(key)))),
   );
   self.clients.claim();
 });
