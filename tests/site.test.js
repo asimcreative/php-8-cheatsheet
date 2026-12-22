@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { createContext, runInContext } from 'node:vm';
 import { root, readText } from './helpers.js';
 import { DATA_URL } from '../js/entry.js';
 import { versionId, toScript, cleanOutput } from '../scripts/verify-php.js';
@@ -58,4 +59,26 @@ test('verify script helpers', () => {
   assert.equal(toScript('echo 1;'), '<?php\necho 1;\n');
   assert.equal(toScript('<?php echo 1;'), '<?php echo 1;\n');
   assert.equal(cleanOutput('a\r\nb  \n\n'), 'a\nb');
+});
+
+test('activating the service worker leaves the caches of other projects alone', async () => {
+  const names = ['php8-cheatsheet-v0', 'php8-cheatsheet-v1', 'another-project-v3'];
+  const handlers = {};
+  const deleted = [];
+  const caches = {
+    keys: async () => names,
+    delete: async (name) => deleted.push(name),
+  };
+  const self = {
+    location: { origin: 'https://asimcreative.github.io' },
+    clients: { claim() {} },
+    skipWaiting() {},
+    addEventListener: (type, handler) => (handlers[type] = handler),
+  };
+  runInContext(readText('sw.js'), createContext({ self, caches, URL, fetch }));
+
+  let done;
+  handlers.activate({ waitUntil: (promise) => (done = promise) });
+  await done;
+  assert.deepEqual(deleted, ['php8-cheatsheet-v0']);
 });
