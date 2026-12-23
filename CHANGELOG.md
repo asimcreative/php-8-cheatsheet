@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - The offline service worker deleted every cache on the origin when it activated, including the offline copies of other projects on the same `github.io` host. It now removes only old caches of this cheat sheet.
+- `npm start` (the local preview server) listened on all network interfaces and served every file in the folder, including `.git`. It now binds to `127.0.0.1` only and answers 404 for any path with a dot segment such as `/.git/config`.
 
 ## 1.0.2 - 2026-12-21
 
