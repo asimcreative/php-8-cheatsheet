@@ -26,6 +26,11 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     let path = normalize(join(root, decodeURIComponent(url.pathname)));
+    // Dot folders and files such as .git and .env are never part of the site.
+    if (decodeURIComponent(url.pathname).split(/[\\/]/).some((part) => part.startsWith('.') && part.length > 1)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Not found');
+      return;
+    }
     if (!path.startsWith(root.replace(/[\\/]$/, '') + sep) && path !== root.replace(/[\\/]$/, '')) {
       res.writeHead(403).end('Forbidden');
       return;
@@ -42,6 +47,8 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(port, () => {
-  console.log(`Serving ${root} at http://localhost:${port}`);
+// Local preview only: bind to the loopback address so other machines on the
+// network cannot read the project folder.
+server.listen(port, '127.0.0.1', () => {
+  console.log(`Serving ${root} at http://127.0.0.1:${port}`);
 });
